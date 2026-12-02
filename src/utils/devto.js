@@ -39,6 +39,14 @@ const plainText = (markdown) =>
 
 const cutAtWord = (text) => `${text.slice(0, SUMMARY_LIMIT).replace(/\s+\S*$/, '')}…`;
 
+const CLAUSE_BREAK = /\s*[:;—]\s/g;
+
+const cutAtClause = (text) => {
+  const breaks = [...text.slice(0, SUMMARY_LIMIT).matchAll(CLAUSE_BREAK)];
+  const last = breaks.at(-1);
+  return last ? `${text.slice(0, last.index)}.` : cutAtWord(text);
+};
+
 const SENTENCE_BREAK = /(?<=[.!?])\s+(?=[\p{Lu}\p{N}"'“‘])/u;
 
 const summaryFromBody = (body) => {
@@ -48,7 +56,7 @@ const summaryFromBody = (body) => {
     .map((sentence) => sentence.trim())
     .filter((sentence) => /\p{L}/u.test(sentence));
   const [first = ''] = sentences;
-  if (first.length > SUMMARY_LIMIT) return cutAtWord(first);
+  if (first.length > SUMMARY_LIMIT) return cutAtClause(first);
 
 
   const lengths = sentences.map((_, index) => sentences.slice(0, index + 1).join(' ').length);

@@ -58,13 +58,6 @@ test('open source page shows my projects, then projects I contribute to, then se
   assert.deepEqual(headings.slice(0, 4), ['My projects', 'Projects I contribute to', 'Security research', 'Community']);
 });
 
-test('open source page shows no pull request information', async () => {
-  const main = (await ossHtml()).split('</main>')[0];
-
-  assert.doesNotMatch(main, /github\.com\/[^"/]+\/[^"/]+\/pull\/\d+/);
-  assert.doesNotMatch(main, /pull requests?|merged into \d|\d+ merged/i);
-});
-
 const assertListed = (section, entries) => {
   assert.deepEqual(rowsOf(section, 'project'), entries.map(keyOf));
   entries.forEach((entry) => {
@@ -105,12 +98,26 @@ test('open source page says how many projects I am a core contributor to', async
   assert.match(section, new RegExp(`as a core contributor to ${count} projects?`));
 });
 
+test('every well-known project shows the merged pull requests behind it, each linked to GitHub', async () => {
+  const section = sectionOf(await ossHtml(), 'contributing');
+  const { notable = [] } = await ossFile();
+
+  assert.match(section, /<h3[^>]*>Pull requests merged upstream<\/h3>/);
+  notable.forEach((entry) => {
+    assert.ok(entry.pulls?.length > 0, `${entry.repo} should list its merged pull requests`);
+    const row = section.split(`data-notable="${entry.repo}"`)[1].split('data-notable=')[0];
+    entry.pulls.forEach(({ repo = entry.repo, number, title }) => {
+      assert.ok(row.includes(`href="https://github.com/${repo}/pull/${number}"`), `${repo}#${number} should be linked`);
+      assert.ok(row.includes(escapeHtml(title)), `${repo}#${number} should show its title`);
+    });
+  });
+});
+
 test('open source page lists the well-known projects I have contributed to, in file order, with their stars', async () => {
   const section = sectionOf(await ossHtml(), 'contributing');
   const { notable = [] } = await ossFile();
 
   assert.ok(notable.length > 0);
-  assert.match(section, /<h3[^>]*>I(&#39;|')ve also contributed to these projects, and more<\/h3>/);
   assert.match(section, /href="https:\/\/github\.com\/Ashish-CodeJourney"[^>]*>More on my GitHub profile</);
   assert.deepEqual(rowsOf(section, 'notable'), notable.map((entry) => entry.repo));
   notable.forEach((entry) => {

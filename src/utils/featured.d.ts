@@ -33,6 +33,13 @@ export type NotableProject = {
   readonly url: string;
   readonly description: string | null;
   readonly stars: number | null;
+  readonly pulls: ReadonlyArray<PullRequest>;
+};
+
+export type PullRequest = {
+  readonly label: string;
+  readonly title: string;
+  readonly url: string;
 };
 
 export type Advisory = {

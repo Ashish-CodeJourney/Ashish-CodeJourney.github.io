@@ -79,8 +79,8 @@ test('about points to open source work', async () => {
 
 test('both résumés can be opened in the browser or downloaded as the real PDF, with sizes shown', async () => {
   const html = await about();
-  assert.match(html, /<a[^>]+href="\/resume\/software-engineer"[^>]*>[^<]*Software Engineer/);
-  assert.match(html, /<a[^>]+href="\/resume\/developer-advocate"[^>]*>[^<]*Developer Advocate/);
+  assert.match(html, /<a[^>]+href="\/resume\/software-engineer"[^>]*aria-label="View Software Engineer résumé"[^>]*>View</);
+  assert.match(html, /<a[^>]+href="\/resume\/developer-advocate"[^>]*aria-label="View Developer Advocate résumé"[^>]*>View</);
   assert.match(html, /<a[^>]+href="\/Ashish_Vaghela_Software_Engineer\.pdf"[^>]+download/);
   assert.match(html, /<a[^>]+href="\/Ashish_Vaghela_Developer_Advocate\.pdf"[^>]+download/);
   assert.equal(html.match(/PDF, \d+ KB/g)?.length, 2);

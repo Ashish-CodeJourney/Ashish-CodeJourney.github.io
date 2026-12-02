@@ -269,6 +269,12 @@ test('a first sentence longer than 200 characters is cut at a word and marked wi
   assert.match(summary, /word…$/);
 });
 
+test('a long first sentence ends at its last clause break that fits, as a whole sentence', () => {
+  const list = Array.from({ length: 30 }, (_, index) => `item ${index}`).join(', ');
+  const summary = summaryOf('Cut...', `Most teams end up writing the same plumbing again and again: ${list}.`);
+  assert.equal(summary, 'Most teams end up writing the same plumbing again and again.');
+});
+
 test('stray punctuation and bold-only title lines are not used as the summary', () => {
   assert.equal(
     summaryOf('Cut...', '**The Code Crusaders Story**\nThere was a team of superheroes. ?\n\nMore.'),

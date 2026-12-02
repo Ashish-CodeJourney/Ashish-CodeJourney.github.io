@@ -2,10 +2,10 @@
   "repos": [
     {
       "repo": "Ashish-CodeJourney/satteri-plugins",
-      "url": "https://satteri-plugins.js.org/",
+      "url": "https://github.com/Ashish-CodeJourney/satteri-plugins",
       "description": "Ports of remark and rehype plugins to Sätteri, the Rust markdown engine behind Astro 7.",
       "language": "TypeScript",
-      "stars": 11,
+      "stars": 15,
       "topics": [
         "astro",
         "astro-integration",
@@ -25,7 +25,7 @@
         "static-site-generator",
         "typescript"
       ],
-      "pushedAt": "2026-10-29",
+      "pushedAt": "2026-11-30",
       "fork": false,
       "archived": false
     },
@@ -50,11 +50,63 @@
       "archived": false
     },
     {
+      "repo": "jobrunr/jobrunr",
+      "url": "https://github.com/jobrunr/jobrunr",
+      "description": "An extremely easy way to perform background processing in Java. Backed by persistent storage. Open and free for commercial use.",
+      "language": "Java",
+      "stars": 3114,
+      "topics": [
+        "background-jobs",
+        "java",
+        "java-8",
+        "java-scheduler",
+        "parallel-processing",
+        "quartz",
+        "scheduled-jobs",
+        "scheduler",
+        "scheduling"
+      ],
+      "pushedAt": "2026-12-01",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector-contrib",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
+      "description": "Contrib repository for the OpenTelemetry Collector",
+      "language": "Go",
+      "stars": 5077,
+      "topics": [
+        "open-telemetry",
+        "opentelemetry"
+      ],
+      "pushedAt": "2026-12-02",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "repo": "colinhacks/zod",
+      "url": "https://github.com/colinhacks/zod",
+      "description": "TypeScript-first schema validation with static type inference",
+      "language": "TypeScript",
+      "stars": 44554,
+      "topics": [
+        "runtime-validation",
+        "schema-validation",
+        "static-types",
+        "type-inference",
+        "typescript"
+      ],
+      "pushedAt": "2026-12-02",
+      "fork": false,
+      "archived": false
+    },
+    {
       "repo": "mdn/content",
       "url": "https://github.com/mdn/content",
       "description": "The official source for MDN Web Docs content. Home to over 14,000 pages of documentation about HTML, CSS, JS, HTTP, Web APIs, and more.",
       "language": "Markdown",
-      "stars": 11120,
+      "stars": 11186,
       "topics": [
         "css",
         "documentation",
@@ -67,68 +119,7 @@
         "web-development",
         "web-standards"
       ],
-      "pushedAt": "2026-10-31",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "repo": "colinhacks/zod",
-      "url": "https://github.com/colinhacks/zod",
-      "description": "TypeScript-first schema validation with static type inference",
-      "language": "TypeScript",
-      "stars": 44244,
-      "topics": [
-        "runtime-validation",
-        "schema-validation",
-        "static-types",
-        "type-inference",
-        "typescript"
-      ],
-      "pushedAt": "2026-10-30",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "repo": "wiremock/wiremock",
-      "url": "https://github.com/wiremock/wiremock",
-      "description": "A tool for mocking HTTP services",
-      "language": "Java",
-      "stars": 7415,
-      "topics": [
-        "apis",
-        "hacktoberfest",
-        "http",
-        "java",
-        "json",
-        "mock-server",
-        "mocking",
-        "rest",
-        "stubbing",
-        "wiremock",
-        "xml"
-      ],
-      "pushedAt": "2026-11-02",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "repo": "jobrunr/jobrunr",
-      "url": "https://github.com/jobrunr/jobrunr",
-      "description": "An extremely easy way to perform background processing in Java. Backed by persistent storage. Open and free for commercial use.",
-      "language": "Java",
-      "stars": 3103,
-      "topics": [
-        "background-jobs",
-        "java",
-        "java-8",
-        "java-scheduler",
-        "parallel-processing",
-        "quartz",
-        "scheduled-jobs",
-        "scheduler",
-        "scheduling"
-      ],
-      "pushedAt": "2026-11-02",
+      "pushedAt": "2026-12-01",
       "fork": false,
       "archived": false
     },
@@ -139,7 +130,7 @@
       "language": "TypeScript",
       "stars": 158,
       "topics": [],
-      "pushedAt": "2026-11-02",
+      "pushedAt": "2026-12-01",
       "fork": false,
       "archived": false
     }

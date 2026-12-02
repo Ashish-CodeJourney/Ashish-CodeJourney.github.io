@@ -138,13 +138,16 @@ test('featuredProjects keeps the file order', () => {
   assert.deepEqual(featuredProjects({ entries, repos: [] }).map((item) => item.key), ['z/last', 'a/first']);
 });
 
-const notable = ({ name = 'WireMock', repo = 'wiremock/wiremock', url = 'https://wiremock.org', description, showStars } = {}) => ({
+const notable = ({ name = 'WireMock', repo = 'wiremock/wiremock', url = 'https://wiremock.org', description, showStars, pulls } = {}) => ({
   name,
   repo,
   url,
   description,
   showStars,
+  pulls,
 });
+
+const pull = ({ number = 1634, title = 'Reject combining scheduleAt and scheduleIn', repo } = {}) => ({ number, title, repo });
 
 const notableFile = (entries) => parseOssFile({ ...ossFile(), notable: entries });
 
@@ -183,6 +186,7 @@ test('notableProjects names and links each project with the first sentence of it
       url: 'https://developer.mozilla.org',
       description: 'The official source for MDN content.',
       stars: 11120,
+      pulls: [],
     },
   ]);
 });
@@ -199,7 +203,7 @@ test('notableProjects still lists a project whose details are missing', () => {
   const file = notableFile([notable({ url: '' })]);
 
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }), [
-    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null },
+    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null, pulls: [] },
   ]);
 });
 
@@ -207,6 +211,36 @@ test('notableProjects keeps the file order', () => {
   const file = notableFile([notable({ repo: 'z/last' }), notable({ repo: 'a/first' })]);
 
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }).map((item) => item.key), ['z/last', 'a/first']);
+});
+
+test('notableProjects links each merged pull request I list, in file order', () => {
+  const file = notableFile([
+    notable({ repo: 'jobrunr/jobrunr', pulls: [pull({ number: 1634, title: 'First' }), pull({ number: 1650, title: 'Second' })] }),
+  ]);
+
+  const [result] = notableProjects({ entries: file.notable, repos: [] });
+
+  assert.deepEqual(result.pulls, [
+    { label: '#1634', title: 'First', url: 'https://github.com/jobrunr/jobrunr/pull/1634' },
+    { label: '#1650', title: 'Second', url: 'https://github.com/jobrunr/jobrunr/pull/1650' },
+  ]);
+});
+
+test('a pull request to a sibling repository names that repository', () => {
+  const file = notableFile([
+    notable({ repo: 'akash-network/website', pulls: [pull({ repo: 'akash-network/awesome-akash', number: 692, title: 'Supabase example' })] }),
+  ]);
+
+  const [result] = notableProjects({ entries: file.notable, repos: [] });
+
+  assert.deepEqual(result.pulls, [
+    { label: 'awesome-akash#692', title: 'Supabase example', url: 'https://github.com/akash-network/awesome-akash/pull/692' },
+  ]);
+});
+
+test('parseOssFile needs a number and a title for every pull request', () => {
+  assert.throws(() => notableFile([notable({ pulls: [pull({ title: '' })] })]), /content\/oss\.json/);
+  assert.throws(() => notableFile([notable({ pulls: [pull({ number: 0 })] })]), /content\/oss\.json/);
 });
 
 test('firstSentence keeps only the first sentence', () => {

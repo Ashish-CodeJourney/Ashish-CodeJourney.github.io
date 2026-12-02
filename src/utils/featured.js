@@ -18,12 +18,19 @@ const entrySchema = z
   })
   .refine((entry) => entry.repo || entry.name, { message: 'needs a repo or a name' });
 
+const pullSchema = z.object({
+  repo: optionalText,
+  number: z.number().int().positive(),
+  title: z.string().trim().min(1),
+});
+
 const notableSchema = z.object({
   name: z.string().trim().min(1),
   repo: z.string().trim().min(1),
   url: optionalText,
   description: optionalText,
   showStars: z.boolean().optional(),
+  pulls: z.array(pullSchema).optional(),
 });
 
 const advisorySchema = z.object({
@@ -107,6 +114,12 @@ export const formatStars = (count) => {
 
 export const starsLabel = (count) => `${formatStars(count)} star${count === 1 ? '' : 's'}`;
 
+const toPull = (projectRepo, { repo = projectRepo, number, title }) => ({
+  label: repo === projectRepo ? `#${number}` : `${repo.split('/')[1]}#${number}`,
+  title,
+  url: `https://github.com/${repo}/pull/${number}`,
+});
+
 export const notableProjects = ({ entries, repos }) =>
   entries.map((entry) => {
     const details = detailsFor(repos, entry.repo);
@@ -117,6 +130,7 @@ export const notableProjects = ({ entries, repos }) =>
       url: entry.url ?? details?.url ?? `https://github.com/${entry.repo}`,
       description: description ? firstSentence(description) : null,
       stars: entry.showStars === false ? null : (details?.stars ?? null),
+      pulls: (entry.pulls ?? []).map((pull) => toPull(entry.repo, pull)),
     };
   });
 
