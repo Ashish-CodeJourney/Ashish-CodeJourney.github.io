@@ -7,6 +7,8 @@ import ResumeLinks from '../components/ResumeLinks.astro';
 
 const home = await getEntry('pages', 'home');
 const rendered = home ? await render(home) : null;
+const chat = await getEntry('pages', 'chat');
+const chatRendered = chat ? await render(chat) : null;
 
 const resume = (await getCollection('resume')).map((entry) => entry.data);
 const summary = resume.find((entry) => entry.kind === 'summary');
@@ -22,6 +24,12 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
         {rendered
           ? <rendered.Content />
           : <><h1>About</h1><p>The intro text is missing. If you're developing locally, run <code>git submodule update --init</code>.</p></>}
+        {summary && (
+          <section class="work" aria-labelledby="work">
+            <h2 id="work">Work</h2>
+            {summary.text.map((paragraph) => <p>{paragraph}</p>)}
+          </section>
+        )}
       </div>
 
       <aside class="side" aria-label="A photo and a few true things">
@@ -34,15 +42,6 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
         <ResumeLinks layout="panel" />
       </aside>
     </div>
-
-    {summary && (
-      <section class="block" aria-labelledby="work">
-        <h2 id="work">Work</h2>
-        <div class="block-body">
-          {summary.text.map((paragraph) => <p class="lede">{paragraph}</p>)}
-        </div>
-      </section>
-    )}
 
     {experience.length > 0 && (
       <section class="block" aria-labelledby="experience">
@@ -78,7 +77,7 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
       <h2 id="community">Open source and community</h2>
       <div class="block-body">
         <p class="lede">
-          Outside work I'm a core contributor to AceUnit and ReqCover, maintain my own Sätteri plugins, and help run
+          Outside work I'm a core contributor to AceUnit and ReqCover, maintain my own Sätteri plugins (10k+ weekly npm downloads), and help run
           Open Source Weekend and the Ahmedabad Developer Club.
         </p>
         <p class="cta">
@@ -118,10 +117,28 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
         </ol>
       </section>
     )}
+
+    {chatRendered && (
+      <section class="chat prose" aria-label="Get in touch">
+        <chatRendered.Content />
+      </section>
+    )}
   </div>
 </BaseLayout>
 
 <style>
+  .work { margin-top: var(--space-7); padding-top: var(--space-5); border-top: 1px solid var(--line); }
+  .work h2 { font-size: var(--step-2); margin: 0 0 var(--space-3); }
+  .work p { margin-top: var(--space-3); font-size: var(--step-1); line-height: 1.55; color: var(--ink); }
+  .chat {
+    margin-top: var(--space-8);
+    padding: var(--space-6);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    background: var(--surface);
+    max-width: var(--measure-tech);
+  }
+  .chat :global(h2:first-child) { margin-top: 0; }
   .about { padding-block: var(--space-7) var(--space-8); }
 
   .intro {

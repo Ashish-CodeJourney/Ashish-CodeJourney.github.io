@@ -104,3 +104,20 @@ test('about states where Ashish works from and which roles he is open to', async
   assert.doesNotMatch(html, /somewhere on Earth/);
 });
 
+
+test('about puts the work summary next to the intro and closes with the invitation to chat', async () => {
+  const html = await about();
+  const at = (pattern) => {
+    const index = html.search(pattern);
+    assert.ok(index >= 0, `expected ${pattern}`);
+    return index;
+  };
+  const order = [/<h1[^>]*>Hi, I/, /<h2[^>]*id="work"/, /<h2[^>]*id="experience"/, /<h2[^>]*id="education"/, /Let(&#39;|’|')s Chat/];
+  const positions = order.map(at);
+  assert.deepEqual(positions, positions.toSorted((a, b) => a - b));
+  assert.ok(at(/<h2[^>]*id="work"/) < at(/<\/aside>/), 'work summary sits beside the photo, before the sidebar ends');
+});
+
+test('about says how often my satteri plugins are downloaded', async () => {
+  assert.match(await about(), /10k\+ weekly npm downloads/);
+});
