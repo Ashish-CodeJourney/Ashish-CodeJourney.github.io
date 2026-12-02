@@ -3,7 +3,7 @@ import QRCode from 'qrcode';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import BrandIcon from '../components/BrandIcon.astro';
 import ThemeToggle from '../components/ThemeToggle.astro';
-import { SITE, LINKS } from '../site.config';
+import { SITE, LINKS, RESUMES } from '../site.config';
 
 const linksUrl = `${SITE.url}/links/`;
 const displayUrl = linksUrl.replace(/^https?:\/\//, '').replace(/\/$/, '');
@@ -48,13 +48,15 @@ const profiles = LINKS.filter(isProfile);
             <span class="handle">{SITE.email}</span>
           </a>
         </li>
+        {RESUMES.map(({ title, href }) => (
         <li>
-          <a href="/resume">
+          <a href={href}>
             <svg class="brand" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M14 3H6a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V9z" /><path d="M14 3v6h6M8 13h8M8 17h5" /></svg>
-            <span class="label">Résumé</span>
+            <span class="label">Résumé · {title}</span>
             <span class="handle">PDF</span>
           </a>
         </li>
+        ))}
       </ul>
 
       <footer class="foot">

@@ -24,7 +24,7 @@ export const GET: APIRoute = async () => {
     '',
     `> Software engineer, open source contributor and meetup speaker. ${SITE.location}. ${SITE.availability}`,
     '',
-    `Contact: ${SITE.email}. Résumé: ${SITE.url}/resume. About: ${SITE.url}/about/.`,
+    `Contact: ${SITE.email}. Résumés: ${SITE.url}/resume/software-engineer (software engineer), ${SITE.url}/resume/developer-advocate (developer advocate). About: ${SITE.url}/about/.`,
     '',
     section('Technical', technical, '/technical/'),
     '',

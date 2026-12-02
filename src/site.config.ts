@@ -22,4 +22,7 @@ export const LINKS = data.links as ReadonlyArray<{
   icon: LinkIconName;
 }>;
 
-export const RESUME_PDF = '/Ashish_Vaghela_Developer_Advocate.pdf';
+export const RESUMES = [
+  { title: 'Software Engineer', href: '/resume/software-engineer', pdf: '/Ashish_Vaghela_Software_Engineer.pdf' },
+  { title: 'Developer Advocate', href: '/resume/developer-advocate', pdf: '/Ashish_Vaghela_Developer_Advocate.pdf' },
+] as const;

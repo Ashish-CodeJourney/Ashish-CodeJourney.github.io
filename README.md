@@ -41,7 +41,7 @@ Personal website and blog at **[ashishvaghela.in](https://ashishvaghela.in)** �
 │   ├── talks/ projects/ sponsors/
 ├── src/
 │   ├── content.config.ts        # Zod schemas + loaders (glob, file, dev.to)
-│   ├── site.config.ts           # SITE (url derived from astro.config `site`), LINKS, RESUME_PDF
+│   ├── site.config.ts           # SITE (url derived from astro.config `site`), LINKS, RESUMES
 │   ├── styles/                  # tokens.css (colours incl. day/night sky), base.css
 │   ├── layouts/                 # BaseLayout (chrome toggle), TechnicalPostLayout, WritingLayout
 │   ├── components/              # Header (menu), Footer, Ridgeline (scenery), PostRows, BrandIcon, ...
