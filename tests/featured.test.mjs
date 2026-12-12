@@ -187,6 +187,7 @@ test('notableProjects names and links each project with the first sentence of it
       description: 'The official source for MDN content.',
       stars: 11120,
       pulls: [],
+      searches: [{ repo: 'mdn/content', url: 'https://github.com/mdn/content/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' }],
     },
   ]);
 });
@@ -203,7 +204,7 @@ test('notableProjects still lists a project whose details are missing', () => {
   const file = notableFile([notable({ url: '' })]);
 
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }), [
-    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null, pulls: [] },
+    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null, pulls: [], searches: [{ repo: 'wiremock/wiremock', url: 'https://github.com/wiremock/wiremock/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' }] },
   ]);
 });
 
@@ -213,7 +214,7 @@ test('notableProjects keeps the file order', () => {
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }).map((item) => item.key), ['z/last', 'a/first']);
 });
 
-test('notableProjects links each merged pull request I list, in file order', () => {
+test('notableProjects names each pull request I list, in file order, without linking it', () => {
   const file = notableFile([
     notable({ repo: 'jobrunr/jobrunr', pulls: [pull({ number: 1634, title: 'First' }), pull({ number: 1650, title: 'Second' })] }),
   ]);
@@ -221,20 +222,25 @@ test('notableProjects links each merged pull request I list, in file order', () 
   const [result] = notableProjects({ entries: file.notable, repos: [] });
 
   assert.deepEqual(result.pulls, [
-    { label: '#1634', title: 'First', url: 'https://github.com/jobrunr/jobrunr/pull/1634' },
-    { label: '#1650', title: 'Second', url: 'https://github.com/jobrunr/jobrunr/pull/1650' },
+    { label: '#1634', title: 'First' },
+    { label: '#1650', title: 'Second' },
   ]);
 });
 
-test('a pull request to a sibling repository names that repository', () => {
+test('notableProjects links to all my pull requests in each repository it lists, as a GitHub search', () => {
   const file = notableFile([
-    notable({ repo: 'akash-network/website', pulls: [pull({ repo: 'akash-network/awesome-akash', number: 692, title: 'Supabase example' })] }),
+    notable({
+      repo: 'akash-network/website',
+      pulls: [pull({ repo: 'akash-network/awesome-akash', number: 692 }), pull({ number: 871 }), pull({ repo: 'akash-network/awesome-akash', number: 702 })],
+    }),
   ]);
 
   const [result] = notableProjects({ entries: file.notable, repos: [] });
 
-  assert.deepEqual(result.pulls, [
-    { label: 'awesome-akash#692', title: 'Supabase example', url: 'https://github.com/akash-network/awesome-akash/pull/692' },
+  assert.deepEqual(result.pulls.map(({ label }) => label), ['awesome-akash#692', '#871', 'awesome-akash#702']);
+  assert.deepEqual(result.searches, [
+    { repo: 'akash-network/website', url: 'https://github.com/akash-network/website/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' },
+    { repo: 'akash-network/awesome-akash', url: 'https://github.com/akash-network/awesome-akash/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' },
   ]);
 });
 

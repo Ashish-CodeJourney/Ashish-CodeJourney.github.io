@@ -45,7 +45,32 @@
         "unit-test",
         "unittest"
       ],
-      "pushedAt": "2026-10-02",
+      "pushedAt": "2026-12-09",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "repo": "kubernetes-sigs/external-dns",
+      "url": "https://github.com/kubernetes-sigs/external-dns",
+      "description": "Configure external DNS servers dynamically from Kubernetes resources",
+      "language": "Go",
+      "stars": 9184,
+      "topics": [
+        "aws",
+        "clouddns",
+        "dns",
+        "dns-controller",
+        "dns-providers",
+        "dns-record",
+        "dns-servers",
+        "external-dns",
+        "gcp",
+        "ingress",
+        "k8s-sig-network",
+        "kubernetes",
+        "route53"
+      ],
+      "pushedAt": "2026-12-12",
       "fork": false,
       "archived": false
     },
@@ -54,7 +79,7 @@
       "url": "https://github.com/jobrunr/jobrunr",
       "description": "An extremely easy way to perform background processing in Java. Backed by persistent storage. Open and free for commercial use.",
       "language": "Java",
-      "stars": 3114,
+      "stars": 3120,
       "topics": [
         "background-jobs",
         "java",
@@ -66,21 +91,7 @@
         "scheduler",
         "scheduling"
       ],
-      "pushedAt": "2026-12-01",
-      "fork": false,
-      "archived": false
-    },
-    {
-      "repo": "open-telemetry/opentelemetry-collector-contrib",
-      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
-      "description": "Contrib repository for the OpenTelemetry Collector",
-      "language": "Go",
-      "stars": 5077,
-      "topics": [
-        "open-telemetry",
-        "opentelemetry"
-      ],
-      "pushedAt": "2026-12-02",
+      "pushedAt": "2026-12-10",
       "fork": false,
       "archived": false
     },
@@ -89,7 +100,7 @@
       "url": "https://github.com/colinhacks/zod",
       "description": "TypeScript-first schema validation with static type inference",
       "language": "TypeScript",
-      "stars": 44554,
+      "stars": 44601,
       "topics": [
         "runtime-validation",
         "schema-validation",
@@ -106,7 +117,7 @@
       "url": "https://github.com/mdn/content",
       "description": "The official source for MDN Web Docs content. Home to over 14,000 pages of documentation about HTML, CSS, JS, HTTP, Web APIs, and more.",
       "language": "Markdown",
-      "stars": 11186,
+      "stars": 11203,
       "topics": [
         "css",
         "documentation",
@@ -119,7 +130,7 @@
         "web-development",
         "web-standards"
       ],
-      "pushedAt": "2026-12-01",
+      "pushedAt": "2026-12-12",
       "fork": false,
       "archived": false
     },
@@ -128,9 +139,23 @@
       "url": "https://github.com/akash-network/website",
       "description": "Repo for the Akash Network Website.",
       "language": "TypeScript",
-      "stars": 158,
+      "stars": 159,
       "topics": [],
-      "pushedAt": "2026-12-01",
+      "pushedAt": "2026-12-12",
+      "fork": false,
+      "archived": false
+    },
+    {
+      "repo": "open-telemetry/opentelemetry-collector-contrib",
+      "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
+      "description": "Contrib repository for the OpenTelemetry Collector",
+      "language": "Go",
+      "stars": 5094,
+      "topics": [
+        "open-telemetry",
+        "opentelemetry"
+      ],
+      "pushedAt": "2026-12-12",
       "fork": false,
       "archived": false
     }

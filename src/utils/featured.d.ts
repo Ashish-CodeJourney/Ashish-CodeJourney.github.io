@@ -34,12 +34,17 @@ export type NotableProject = {
   readonly description: string | null;
   readonly stars: number | null;
   readonly pulls: ReadonlyArray<PullRequest>;
+  readonly searches: ReadonlyArray<PullSearch>;
+};
+
+export type PullSearch = {
+  readonly repo: string;
+  readonly url: string;
 };
 
 export type PullRequest = {
   readonly label: string;
   readonly title: string;
-  readonly url: string;
 };
 
 export type Advisory = {

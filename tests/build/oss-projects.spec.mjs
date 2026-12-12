@@ -98,17 +98,22 @@ test('open source page says how many projects I am a core contributor to', async
   assert.match(section, new RegExp(`as a core contributor to ${count} projects?`));
 });
 
-test('every well-known project shows the merged pull requests behind it, each linked to GitHub', async () => {
+test('every well-known project names its merged pull requests and links to all of mine there as a GitHub search', async () => {
   const section = sectionOf(await ossHtml(), 'contributing');
   const { notable = [] } = await ossFile();
 
   assert.match(section, /<h3[^>]*>Pull requests merged upstream<\/h3>/);
+  assert.doesNotMatch(section, /github\.com\/[^"/]+\/[^"/]+\/pull\/\d+/);
   notable.forEach((entry) => {
     assert.ok(entry.pulls?.length > 0, `${entry.repo} should list its merged pull requests`);
     const row = section.split(`data-notable="${entry.repo}"`)[1].split('data-notable=')[0];
     entry.pulls.forEach(({ repo = entry.repo, number, title }) => {
-      assert.ok(row.includes(`href="https://github.com/${repo}/pull/${number}"`), `${repo}#${number} should be linked`);
+      assert.ok(row.includes(`#${number}`), `${repo}#${number} should be named`);
       assert.ok(row.includes(escapeHtml(title)), `${repo}#${number} should show its title`);
+      assert.ok(
+        row.includes(`href="https://github.com/${repo}/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney"`),
+        `${entry.name} should link to all my pull requests in ${repo}`,
+      );
     });
   });
 });

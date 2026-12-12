@@ -114,11 +114,20 @@ export const formatStars = (count) => {
 
 export const starsLabel = (count) => `${formatStars(count)} star${count === 1 ? '' : 's'}`;
 
+const AUTHOR = 'Ashish-CodeJourney';
+
 const toPull = (projectRepo, { repo = projectRepo, number, title }) => ({
   label: repo === projectRepo ? `#${number}` : `${repo.split('/')[1]}#${number}`,
   title,
-  url: `https://github.com/${repo}/pull/${number}`,
 });
+
+const pullSearch = (repo) => ({
+  repo,
+  url: `https://github.com/${repo}/pulls?q=is%3Apr+state%3Aclosed+author%3A${AUTHOR}`,
+});
+
+const searchesFor = (projectRepo, pulls) =>
+  [...new Set([projectRepo, ...pulls.map(({ repo = projectRepo }) => repo)])].map(pullSearch);
 
 export const notableProjects = ({ entries, repos }) =>
   entries.map((entry) => {
@@ -131,6 +140,7 @@ export const notableProjects = ({ entries, repos }) =>
       description: description ? firstSentence(description) : null,
       stars: entry.showStars === false ? null : (details?.stars ?? null),
       pulls: (entry.pulls ?? []).map((pull) => toPull(entry.repo, pull)),
+      searches: searchesFor(entry.repo, entry.pulls ?? []),
     };
   });
 
