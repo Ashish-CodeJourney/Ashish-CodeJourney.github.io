@@ -45,6 +45,7 @@ export type PullSearch = {
 export type PullRequest = {
   readonly label: string;
   readonly title: string;
+  readonly url?: string;
 };
 
 export type Advisory = {

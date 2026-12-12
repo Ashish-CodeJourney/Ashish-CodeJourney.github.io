@@ -10,7 +10,7 @@ const searchLabel = (project: NotableProject, repo: string) =>
 ---
 
 <div class="notable">
-  <h3 id="also-contributed">Pull requests merged upstream</h3>
+  <h3 id="also-contributed">Contributions merged upstream</h3>
   <ul class="projects" aria-labelledby="also-contributed">
     {projects.map((project) => (
       <li data-notable={project.key}>
@@ -23,13 +23,15 @@ const searchLabel = (project: NotableProject, repo: string) =>
           <ul class="pulls">
             {project.pulls.map((pull) => (
               <li>
-                <span class="num">{pull.label}</span> {pull.title}
+                {pull.url
+                  ? <a href={pull.url}><span class="num">{pull.label}</span> {pull.title}</a>
+                  : <><span class="num">{pull.label}</span> {pull.title}</>}
               </li>
             ))}
           </ul>
-          <p class="all">
+          {project.searches.length > 0 && <p class="all">
             {project.searches.map((search) => <a href={search.url}>{searchLabel(project, search.repo)}</a>)}
-          </p>
+          </p>}
         </div>
       </li>
     ))}
@@ -58,6 +60,8 @@ const searchLabel = (project: NotableProject, repo: string) =>
 
   .pulls { list-style: none; padding: 0; display: grid; gap: var(--space-2); }
   .pulls li { color: var(--ink); line-height: 1.45; }
+  .pulls a { color: inherit; text-decoration: none; }
+  .pulls a:hover { color: var(--lamp); text-decoration: underline; }
   .num {
     font-family: var(--font-code);
     font-size: 0.85em;

@@ -250,6 +250,29 @@ test('notableProjects links to my pull requests in each repository it lists, usi
   ]);
 });
 
+const SHA = '041658618193b81f20dcfaf965cfe77853a7f76b';
+
+test('a commit merged upstream shows its short hash and links to the commit', () => {
+  const file = notableFile([notable({ repo: 'colinhacks/zod', pulls: [{ commit: SHA, title: 'Add a Gujarati locale' }] })]);
+
+  const [result] = notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH });
+
+  assert.deepEqual(result.pulls, [
+    { label: '0416586', title: 'Add a Gujarati locale', url: `https://github.com/colinhacks/zod/commit/${SHA}` },
+  ]);
+});
+
+test('a repository with only commits gets no pull request search link', () => {
+  const file = notableFile([notable({ repo: 'colinhacks/zod', pulls: [{ commit: SHA, title: 'Add a Gujarati locale' }] })]);
+
+  assert.deepEqual(notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH })[0].searches, []);
+});
+
+test('parseOssFile needs a full commit hash or a pull request number for every change', () => {
+  assert.throws(() => notableFile([notable({ pulls: [{ commit: 'abc123', title: 'Short' }] })]), /content\/oss\.json/);
+  assert.throws(() => notableFile([notable({ pulls: [{ title: 'Nothing' }] })]), /content\/oss\.json/);
+});
+
 test('without a pull request search in the file, no search links are made', () => {
   const file = notableFile([notable({ pulls: [pull()] })]);
 

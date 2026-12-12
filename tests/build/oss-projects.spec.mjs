@@ -104,14 +104,19 @@ test('every well-known project names its merged pull requests and links to all o
   const query = new URLSearchParams({ q: pullRequestSearch }).toString();
 
   assert.ok(pullRequestSearch, 'content/oss.json should hold the pull request search');
-  assert.match(section, /<h3[^>]*>Pull requests merged upstream<\/h3>/);
+  assert.match(section, /<h3[^>]*>Contributions merged upstream<\/h3>/);
   assert.doesNotMatch(section, /github\.com\/[^"/]+\/[^"/]+\/pull\/\d+/);
   notable.forEach((entry) => {
     assert.ok(entry.pulls?.length > 0, `${entry.repo} should list its merged pull requests`);
     const row = section.split(`data-notable="${entry.repo}"`)[1].split('data-notable=')[0];
-    entry.pulls.forEach(({ repo = entry.repo, number, title }) => {
+    entry.pulls.forEach(({ repo = entry.repo, number, commit, title }) => {
+      assert.ok(row.includes(escapeHtml(title)), `${title} should be shown`);
+      if (commit) {
+        assert.ok(row.includes(`href="https://github.com/${repo}/commit/${commit}"`), `${repo}@${commit} should link to the commit`);
+        assert.ok(row.includes(commit.slice(0, 7)), `${repo}@${commit} should show its short hash`);
+        return;
+      }
       assert.ok(row.includes(`#${number}`), `${repo}#${number} should be named`);
-      assert.ok(row.includes(escapeHtml(title)), `${repo}#${number} should show its title`);
       assert.ok(
         row.includes(`href="https://github.com/${repo}/pulls?${query}"`),
         `${entry.name} should link to all my pull requests in ${repo}`,
