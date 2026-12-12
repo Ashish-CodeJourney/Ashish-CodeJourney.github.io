@@ -37,3 +37,9 @@ test('developer advocate résumé lists the custom domain email, not gmail', asy
   assert.match(html, /<a href="mailto:hi@ashishvaghela\.in">hi@ashishvaghela\.in<\/a>/);
   assert.doesNotMatch(html, /gmail\.com/);
 });
+
+test('developer advocate résumé credits Zod to the commit I authored, not the bot pull request', async () => {
+  const html = await source();
+  assert.match(html, /href="https:\/\/github\.com\/colinhacks\/zod\/commit\/041658618193b81f20dcfaf965cfe77853a7f76b"/);
+  assert.doesNotMatch(html, /zod\/pull\/6473/);
+});
