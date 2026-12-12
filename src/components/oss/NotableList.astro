@@ -1,10 +1,10 @@
 ---
 import { starsLabel, type NotableProject } from '../../utils/featured.js';
+import { SITE } from '../../site.config';
 
 type Props = { projects: ReadonlyArray<NotableProject> };
 
 const { projects } = Astro.props;
-const AUTHOR = 'Ashish-CodeJourney';
 const searchLabel = (project: NotableProject, repo: string) =>
   project.searches.length > 1 ? `All my pull requests to ${repo.split('/')[1]}` : 'All my pull requests';
 ---
@@ -34,7 +34,7 @@ const searchLabel = (project: NotableProject, repo: string) =>
       </li>
     ))}
   </ul>
-  <p class="more"><a href={`https://github.com/${AUTHOR}`}>More on my GitHub profile</a></p>
+  <p class="more"><a href={SITE.socials.github}>More on my GitHub profile</a></p>
 </div>
 
 <style>

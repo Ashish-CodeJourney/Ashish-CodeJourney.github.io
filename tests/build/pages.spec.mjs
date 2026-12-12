@@ -107,3 +107,12 @@ test('pages I own use none of the old site classes', async () => {
   const offenders = (await Promise.all(pages.map(async (page) => (OLD_SITE_CLASSES.test(await readDist(page)) ? page : null)))).filter(Boolean);
   assert.deepEqual(offenders, []);
 });
+
+test('footer takes my dev.to profile and the site source link from site.json', async () => {
+  const { socials, source } = JSON.parse(await readFile(new URL('../../content/site.json', import.meta.url), 'utf8'));
+  const footer = (await readDist('index.html')).match(/<footer class="site-footer[\s\S]*?<\/footer>/)?.[0] ?? '';
+
+  assert.ok(socials.devto && source, 'site.json should hold socials.devto and source');
+  assert.ok(footer.includes(`href="${socials.devto}"`), 'footer should link my dev.to profile');
+  assert.ok(footer.includes(`href="${source}"`), 'footer should link the site source');
+});

@@ -10,6 +10,7 @@ export const SITE = {
   speakingTopics: data.speakingTopics,
   url: new URL(import.meta.env.SITE).origin,
   socials: data.socials,
+  source: data.source,
 } as const;
 
 type LinkIconName = 'website' | 'linkedin' | 'x' | 'instagram' | 'devto' | 'github';

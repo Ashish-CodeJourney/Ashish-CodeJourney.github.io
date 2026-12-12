@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile, readdir } from 'node:fs/promises';
 import { readDist, htmlFiles } from './helpers.mjs';
 
-const PROFILE = 'https://github.com/Ashish-CodeJourney';
+const PROFILE = JSON.parse(await readFile(new URL('../../content/site.json', import.meta.url), 'utf8')).socials.github;
 
 const PROJECTS_CONTENT = new URL('../../content/projects/', import.meta.url);
 
@@ -100,8 +100,10 @@ test('open source page says how many projects I am a core contributor to', async
 
 test('every well-known project names its merged pull requests and links to all of mine there as a GitHub search', async () => {
   const section = sectionOf(await ossHtml(), 'contributing');
-  const { notable = [] } = await ossFile();
+  const { notable = [], pullRequestSearch } = await ossFile();
+  const query = new URLSearchParams({ q: pullRequestSearch }).toString();
 
+  assert.ok(pullRequestSearch, 'content/oss.json should hold the pull request search');
   assert.match(section, /<h3[^>]*>Pull requests merged upstream<\/h3>/);
   assert.doesNotMatch(section, /github\.com\/[^"/]+\/[^"/]+\/pull\/\d+/);
   notable.forEach((entry) => {
@@ -111,7 +113,7 @@ test('every well-known project names its merged pull requests and links to all o
       assert.ok(row.includes(`#${number}`), `${repo}#${number} should be named`);
       assert.ok(row.includes(escapeHtml(title)), `${repo}#${number} should show its title`);
       assert.ok(
-        row.includes(`href="https://github.com/${repo}/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney"`),
+        row.includes(`href="https://github.com/${repo}/pulls?${query}"`),
         `${entry.name} should link to all my pull requests in ${repo}`,
       );
     });

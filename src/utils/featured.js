@@ -51,6 +51,7 @@ const fileSchema = z.object({
   contributions: z.array(entrySchema).default([]),
   notable: z.array(notableSchema).default([]),
   advisories: z.array(advisorySchema).default([]),
+  pullRequestSearch: optionalText,
 });
 
 const withoutMissing = (entry) => Object.fromEntries(Object.entries(entry).filter(([, value]) => value !== undefined));
@@ -64,6 +65,7 @@ export const parseOssFile = (raw) => {
     contributions: result.data.contributions.map(withoutMissing),
     notable: result.data.notable.map(withoutMissing),
     advisories: result.data.advisories.map(withoutMissing),
+    ...(result.data.pullRequestSearch && { pullRequestSearch: result.data.pullRequestSearch }),
   };
 };
 
@@ -114,22 +116,21 @@ export const formatStars = (count) => {
 
 export const starsLabel = (count) => `${formatStars(count)} star${count === 1 ? '' : 's'}`;
 
-const AUTHOR = 'Ashish-CodeJourney';
-
 const toPull = (projectRepo, { repo = projectRepo, number, title }) => ({
   label: repo === projectRepo ? `#${number}` : `${repo.split('/')[1]}#${number}`,
   title,
 });
 
-const pullSearch = (repo) => ({
-  repo,
-  url: `https://github.com/${repo}/pulls?q=is%3Apr+state%3Aclosed+author%3A${AUTHOR}`,
-});
+const searchesFor = ({ projectRepo, pulls, pullRequestSearch }) => {
+  if (!pullRequestSearch) return [];
+  const query = new URLSearchParams({ q: pullRequestSearch }).toString();
+  return [...new Set([projectRepo, ...pulls.map(({ repo = projectRepo }) => repo)])].map((repo) => ({
+    repo,
+    url: `https://github.com/${repo}/pulls?${query}`,
+  }));
+};
 
-const searchesFor = (projectRepo, pulls) =>
-  [...new Set([projectRepo, ...pulls.map(({ repo = projectRepo }) => repo)])].map(pullSearch);
-
-export const notableProjects = ({ entries, repos }) =>
+export const notableProjects = ({ entries, repos, pullRequestSearch }) =>
   entries.map((entry) => {
     const details = detailsFor(repos, entry.repo);
     const description = entry.description ?? details?.description;
@@ -140,7 +141,7 @@ export const notableProjects = ({ entries, repos }) =>
       description: description ? firstSentence(description) : null,
       stars: entry.showStars === false ? null : (details?.stars ?? null),
       pulls: (entry.pulls ?? []).map((pull) => toPull(entry.repo, pull)),
-      searches: searchesFor(entry.repo, entry.pulls ?? []),
+      searches: searchesFor({ projectRepo: entry.repo, pulls: entry.pulls ?? [], pullRequestSearch }),
     };
   });
 

@@ -187,7 +187,7 @@ test('notableProjects names and links each project with the first sentence of it
       description: 'The official source for MDN content.',
       stars: 11120,
       pulls: [],
-      searches: [{ repo: 'mdn/content', url: 'https://github.com/mdn/content/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' }],
+      searches: [],
     },
   ]);
 });
@@ -204,7 +204,7 @@ test('notableProjects still lists a project whose details are missing', () => {
   const file = notableFile([notable({ url: '' })]);
 
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }), [
-    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null, pulls: [], searches: [{ repo: 'wiremock/wiremock', url: 'https://github.com/wiremock/wiremock/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' }] },
+    { key: 'wiremock/wiremock', name: 'WireMock', url: 'https://github.com/wiremock/wiremock', description: null, stars: null, pulls: [], searches: [] },
   ]);
 });
 
@@ -227,7 +227,13 @@ test('notableProjects names each pull request I list, in file order, without lin
   ]);
 });
 
-test('notableProjects links to all my pull requests in each repository it lists, as a GitHub search', () => {
+const SEARCH = 'is:pr is:merged author:someone';
+
+test('parseOssFile reads the pull request search written in the file', () => {
+  assert.equal(parseOssFile({ ...ossFile(), pullRequestSearch: ` ${SEARCH} ` }).pullRequestSearch, SEARCH);
+});
+
+test('notableProjects links to my pull requests in each repository it lists, using the search from the file', () => {
   const file = notableFile([
     notable({
       repo: 'akash-network/website',
@@ -235,13 +241,19 @@ test('notableProjects links to all my pull requests in each repository it lists,
     }),
   ]);
 
-  const [result] = notableProjects({ entries: file.notable, repos: [] });
+  const [result] = notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH });
 
   assert.deepEqual(result.pulls.map(({ label }) => label), ['awesome-akash#692', '#871', 'awesome-akash#702']);
   assert.deepEqual(result.searches, [
-    { repo: 'akash-network/website', url: 'https://github.com/akash-network/website/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' },
-    { repo: 'akash-network/awesome-akash', url: 'https://github.com/akash-network/awesome-akash/pulls?q=is%3Apr+state%3Aclosed+author%3AAshish-CodeJourney' },
+    { repo: 'akash-network/website', url: 'https://github.com/akash-network/website/pulls?q=is%3Apr+is%3Amerged+author%3Asomeone' },
+    { repo: 'akash-network/awesome-akash', url: 'https://github.com/akash-network/awesome-akash/pulls?q=is%3Apr+is%3Amerged+author%3Asomeone' },
   ]);
+});
+
+test('without a pull request search in the file, no search links are made', () => {
+  const file = notableFile([notable({ pulls: [pull()] })]);
+
+  assert.deepEqual(notableProjects({ entries: file.notable, repos: [] })[0].searches, []);
 });
 
 test('parseOssFile needs a number and a title for every pull request', () => {

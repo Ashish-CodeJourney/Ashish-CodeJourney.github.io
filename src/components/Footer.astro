@@ -7,7 +7,7 @@ const elsewhere = [
   { label: 'LinkedIn', href: SITE.socials.linkedin },
   { label: 'X', href: SITE.socials.twitter },
   { label: 'Instagram', href: SITE.socials.instagram },
-  { label: 'dev.to', href: 'https://dev.to/Ashish-CodeJourney' },
+  { label: 'dev.to', href: SITE.socials.devto },
 ];
 
 const site = [
@@ -38,7 +38,7 @@ const year = new Date().getFullYear();
       <ul>{site.map((item) => <li><a href={item.href}>{item.label}</a></li>)}</ul>
     </nav>
     <p class="legal">
-      © {year} {SITE.author}. Words under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, code under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL v3</a> with <a href="https://github.com/Ashish-CodeJourney/Ashish-CodeJourney.github.io">source on GitHub</a>.
+      © {year} {SITE.author}. Words under <a href="https://creativecommons.org/licenses/by-nc-sa/4.0/">CC BY-NC-SA 4.0</a>, code under <a href="https://www.gnu.org/licenses/agpl-3.0.html">AGPL v3</a> with <a href={SITE.source}>source on GitHub</a>.
     </p>
   </div>
   </div>

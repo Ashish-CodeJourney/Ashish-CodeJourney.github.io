@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import github, { GITHUB_USERNAME } from '../src/utils/github.js';
+import github from '../src/utils/github.js';
 
 const {
   fetchJsonWithRetry,
@@ -12,10 +12,6 @@ const {
 } = github;
 
 const response = (status, body = {}) => ({ ok: status >= 200 && status < 300, status, json: async () => body });
-
-test('GITHUB_USERNAME is the account whose repositories are listed', () => {
-  assert.equal(GITHUB_USERNAME, 'Ashish-CodeJourney');
-});
 
 test('fetchJsonWithRetry sends GitHub API headers and the token when one is given', async () => {
   const seen = [];

@@ -5,13 +5,14 @@ import ProjectRows from '../components/oss/ProjectRows.astro';
 import CommunityRows from '../components/oss/CommunityRows.astro';
 import NotableList from '../components/oss/NotableList.astro';
 import AdvisoryRows from '../components/oss/AdvisoryRows.astro';
-import github, { GITHUB_USERNAME } from '../utils/github.js';
+import github from '../utils/github.js';
+import { SITE } from '../site.config';
 import { parseOssFile, listedRepos, featuredProjects, notableProjects, contributingLede } from '../utils/featured.js';
 import { communityRows, communityNotes } from '../utils/community.js';
 import { toSlug } from '../utils/slug';
 import snapshot from '../data/github-snapshot.json';
 
-const PROFILE = `https://github.com/${GITHUB_USERNAME}`;
+const PROFILE = SITE.socials.github;
 
 const ossFiles: Record<string, unknown> = import.meta.glob('../../content/oss.json', { eager: true, import: 'default' });
 const file = parseOssFile(Object.values(ossFiles)[0]);
@@ -33,7 +34,7 @@ const ownProjects = featuredProjects({ entries: file.ownProjects, repos }).map((
   url: project.url && github.linkForOwnRepo({ url: project.url, projects: projectPages }),
 }));
 const contributing = featuredProjects({ entries: file.contributions, repos });
-const notable = notableProjects({ entries: file.notable, repos });
+const notable = notableProjects({ entries: file.notable, repos, pullRequestSearch: file.pullRequestSearch });
 const contributingIntro = contributingLede({ core: contributing.length, notable: notable.length });
 
 const communityEntries = community.map((entry) => entry.data);

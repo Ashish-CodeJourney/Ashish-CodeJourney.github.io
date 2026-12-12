@@ -30,7 +30,6 @@ export type OssSnapshot = readonly unknown[] | { readonly repos?: readonly Repo[
 
 export type FetchJson = (url: string) => Promise<unknown>;
 
-export const GITHUB_USERNAME: string;
 
 export const fetchJsonWithRetry: (
   url: string,

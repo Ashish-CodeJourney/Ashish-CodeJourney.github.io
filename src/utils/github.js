@@ -1,7 +1,5 @@
 const GITHUB_API = 'https://api.github.com';
 
-export const GITHUB_USERNAME = 'Ashish-CodeJourney';
-
 const sleepFor = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 const RETRYABLE = new Set([403, 429]);

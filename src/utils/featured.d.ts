@@ -65,6 +65,7 @@ export type OssFile = {
   readonly contributions: ReadonlyArray<FeaturedEntry>;
   readonly notable: ReadonlyArray<NotableEntry>;
   readonly advisories: ReadonlyArray<Advisory>;
+  readonly pullRequestSearch?: string;
 };
 
 export function parseOssFile(raw: unknown): OssFile;
@@ -79,6 +80,7 @@ export function featuredProjects(options: {
 export function notableProjects(options: {
   readonly entries: ReadonlyArray<NotableEntry>;
   readonly repos: ReadonlyArray<Repo>;
+  readonly pullRequestSearch?: string;
 }): NotableProject[];
 
 export function firstSentence(text: string): string;
