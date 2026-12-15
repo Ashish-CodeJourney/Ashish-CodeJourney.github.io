@@ -26,6 +26,7 @@ const searchLabel = (project: NotableProject, repo: string) =>
                 {pull.url
                   ? <a href={pull.url}><span class="num">{pull.label}</span> {pull.title}</a>
                   : <><span class="num">{pull.label}</span> {pull.title}</>}
+                {pull.via && <span class="via"> via <a href={pull.via.url}>{pull.via.label}</a></span>}
               </li>
             ))}
           </ul>
@@ -62,6 +63,7 @@ const searchLabel = (project: NotableProject, repo: string) =>
   .pulls li { color: var(--ink); line-height: 1.45; }
   .pulls a { color: inherit; text-decoration: none; }
   .pulls a:hover { color: var(--lamp); text-decoration: underline; }
+  .via { color: var(--ink-2); font-size: var(--step--1); }
   .num {
     font-family: var(--font-code);
     font-size: 0.85em;

@@ -54,7 +54,7 @@
       "url": "https://github.com/kubernetes-sigs/external-dns",
       "description": "Configure external DNS servers dynamically from Kubernetes resources",
       "language": "Go",
-      "stars": 9184,
+      "stars": 9185,
       "topics": [
         "aws",
         "clouddns",
@@ -70,7 +70,7 @@
         "kubernetes",
         "route53"
       ],
-      "pushedAt": "2026-12-12",
+      "pushedAt": "2026-12-14",
       "fork": false,
       "archived": false
     },
@@ -79,7 +79,7 @@
       "url": "https://github.com/jobrunr/jobrunr",
       "description": "An extremely easy way to perform background processing in Java. Backed by persistent storage. Open and free for commercial use.",
       "language": "Java",
-      "stars": 3120,
+      "stars": 3121,
       "topics": [
         "background-jobs",
         "java",
@@ -96,11 +96,34 @@
       "archived": false
     },
     {
+      "repo": "wiremock/wiremock",
+      "url": "https://github.com/wiremock/wiremock",
+      "description": "A tool for mocking HTTP services",
+      "language": "Java",
+      "stars": 7469,
+      "topics": [
+        "apis",
+        "hacktoberfest",
+        "http",
+        "java",
+        "json",
+        "mock-server",
+        "mocking",
+        "rest",
+        "stubbing",
+        "wiremock",
+        "xml"
+      ],
+      "pushedAt": "2026-12-15",
+      "fork": false,
+      "archived": false
+    },
+    {
       "repo": "colinhacks/zod",
       "url": "https://github.com/colinhacks/zod",
       "description": "TypeScript-first schema validation with static type inference",
       "language": "TypeScript",
-      "stars": 44601,
+      "stars": 44553,
       "topics": [
         "runtime-validation",
         "schema-validation",
@@ -108,7 +131,7 @@
         "type-inference",
         "typescript"
       ],
-      "pushedAt": "2026-12-02",
+      "pushedAt": "2026-12-15",
       "fork": false,
       "archived": false
     },
@@ -117,7 +140,7 @@
       "url": "https://github.com/mdn/content",
       "description": "The official source for MDN Web Docs content. Home to over 14,000 pages of documentation about HTML, CSS, JS, HTTP, Web APIs, and more.",
       "language": "Markdown",
-      "stars": 11203,
+      "stars": 11212,
       "topics": [
         "css",
         "documentation",
@@ -130,7 +153,7 @@
         "web-development",
         "web-standards"
       ],
-      "pushedAt": "2026-12-12",
+      "pushedAt": "2026-12-15",
       "fork": false,
       "archived": false
     },
@@ -141,7 +164,7 @@
       "language": "TypeScript",
       "stars": 159,
       "topics": [],
-      "pushedAt": "2026-12-12",
+      "pushedAt": "2026-12-14",
       "fork": false,
       "archived": false
     },
@@ -150,14 +173,266 @@
       "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
       "description": "Contrib repository for the OpenTelemetry Collector",
       "language": "Go",
-      "stars": 5094,
+      "stars": 5103,
       "topics": [
         "open-telemetry",
         "opentelemetry"
       ],
-      "pushedAt": "2026-12-12",
+      "pushedAt": "2026-12-15",
       "fork": false,
       "archived": false
     }
-  ]
+  ],
+  "contributions": {
+    "pulls": [
+      {
+        "repo": "kubernetes-sigs/external-dns",
+        "number": 7037,
+        "title": "feat(aws): support ELB alias records in European Sovereign Cloud",
+        "date": "2026-12-11"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 46832,
+        "title": "blob: URL: mention top-level self-fetch exception to storage partitioning",
+        "date": "2026-12-07"
+      },
+      {
+        "repo": "open-telemetry/opentelemetry-collector-contrib",
+        "number": 53723,
+        "title": "[chore] Update links to archived oteps repo",
+        "date": "2026-12-01"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1658,
+        "title": "fix(dashboard): close SSE connection when the limit is exceeded",
+        "date": "2026-11-27"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1657,
+        "title": "fix(dashboard): return a generic 500 body and log the exception",
+        "date": "2026-11-27"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1650,
+        "title": "Use resolved id for annotation-based recurring jobs in Quarkus",
+        "date": "2026-11-23"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1649,
+        "title": "Store process CPU load on background job server heartbeat",
+        "date": "2026-11-23"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1646,
+        "title": "Stop retryOnException from spinning when the thread is interrupted",
+        "date": "2026-11-30"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1645,
+        "title": "Key parsed SQL statement cache by statement text instead of hashCode",
+        "date": "2026-11-23"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 46543,
+        "title": "Fix typos",
+        "date": "2026-11-16"
+      },
+      {
+        "repo": "jobrunr/jobrunr",
+        "number": 1634,
+        "title": "fix(core): reject combining scheduleAt and scheduleIn on JobBuilder",
+        "date": "2026-10-27"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 45026,
+        "title": "fix(learn): correct `git status` output in Django setup tutorial",
+        "date": "2026-08-07"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 45010,
+        "title": "Document `headingoffset` and `headingreset` HTML global attributes",
+        "date": "2026-08-26"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 44963,
+        "title": "docs(css): remove stale flex-basis 0% vs 0 warning on `flex` page",
+        "date": "2026-07-31"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 44862,
+        "title": "fix(webdriver): correct NewSession command link path",
+        "date": "2026-07-28"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 44557,
+        "title": "fix(regex): Correct \\q{} disjunction-order example in Character_class",
+        "date": "2026-07-12"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 44116,
+        "title": "fix(api): clarify Window scroll options",
+        "date": "2026-05-14"
+      },
+      {
+        "repo": "akash-network/awesome-akash",
+        "number": 702,
+        "title": "feat: Add unsloath-ai deployment example",
+        "date": "2025-10-29"
+      },
+      {
+        "repo": "akash-network/awesome-akash",
+        "number": 692,
+        "title": "feat: Add supabase deployment example",
+        "date": "2025-10-18"
+      },
+      {
+        "repo": "akash-network/website",
+        "number": 871,
+        "title": "docs(apps-on-akash): Update with latest awesome-akash repository ",
+        "date": "2025-10-18"
+      },
+      {
+        "repo": "akash-network/website",
+        "number": 870,
+        "title": "refactor: Rename provides_page.ts to providers_page.ts",
+        "date": "2025-10-21"
+      },
+      {
+        "repo": "akash-network/website",
+        "number": 862,
+        "title": "Fix recurring spelling mistakes (verification, preferred, separate) in provider and ML docs",
+        "date": "2025-10-21"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 39895,
+        "title": "Broaden cursive definition and add Comic Sans MS to fantasy fonts",
+        "date": "2025-06-13"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 39801,
+        "title": "Make SVG element pages adhere to page template",
+        "date": "2025-06-06"
+      },
+      {
+        "repo": "wiremock/wiremock",
+        "number": 2943,
+        "title": "Fix typo on Flaky in README file",
+        "date": "2025-01-22"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 36364,
+        "title": "doc: Added additional information about using URLs, base64 strings",
+        "date": "2024-10-26"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34429,
+        "title": "Fix The HTML `<Meter>` element example #34413",
+        "date": "2024-07-11"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34379,
+        "title": "Fix explanation of the 'this' keyword in JavaScript",
+        "date": "2024-06-24"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34378,
+        "title": "Reflected that HTTP was updated again in 2022 with RFC 9110",
+        "date": "2024-06-27"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34308,
+        "title": "Clarify BFC creation in example to prevent margin collapsing #34306",
+        "date": "2024-06-22"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34260,
+        "title": "Change word whitelist -> allowlist #34249",
+        "date": "2024-06-19"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34156,
+        "title": "Add ARIA note to PWA tutorial for improved accessibility",
+        "date": "2024-06-17"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34114,
+        "title": "Updated the description of `targetOrigin`  to specify the intended re…",
+        "date": "2024-06-28"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 34033,
+        "title": " Clarify arrow function brace requirements in documentation #34006",
+        "date": "2024-06-10"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 33892,
+        "title": "Mentioned that other data types can be used to index objects",
+        "date": "2024-06-04"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 33890,
+        "title": "Clarify `chrome.runtime.getPlatformInfo()` usage in different extension contexts",
+        "date": "2024-06-20"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 33830,
+        "title": "Change date-in-GMTString-format\" to \"date-in-UTCString-format #33821",
+        "date": "2024-06-11"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 33790,
+        "title": "Fix analogy for chained promises #33742 ",
+        "date": "2024-05-31"
+      },
+      {
+        "repo": "mdn/content",
+        "number": 33742,
+        "title": "Fix broken code example in “Managing screen orientation”",
+        "date": "2024-05-25"
+      }
+    ],
+    "commits": [
+      {
+        "repo": "wiremock/wiremock",
+        "sha": "f18bb517621bbcdbc93aa3d928f127f049fcdd2f",
+        "title": "test(jetty12): characterise request Content-Type normalisation on Jetty 12.1",
+        "date": "2026-11-02"
+      },
+      {
+        "repo": "colinhacks/zod",
+        "sha": "041658618193b81f20dcfaf965cfe77853a7f76b",
+        "title": "feat(lang): Added Gujarati locale",
+        "date": "2026-08-19"
+      }
+    ]
+  }
 }

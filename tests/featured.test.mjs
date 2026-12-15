@@ -9,6 +9,9 @@ import {
   starsLabel,
   firstSentence,
   contributingLede,
+  contributionRepos,
+  listedCommits,
+  cleanTitle,
 } from '../src/utils/featured.js';
 
 const SUMMARY = 'I own the documentation and fix bugs in the code.';
@@ -138,16 +141,15 @@ test('featuredProjects keeps the file order', () => {
   assert.deepEqual(featuredProjects({ entries, repos: [] }).map((item) => item.key), ['z/last', 'a/first']);
 });
 
-const notable = ({ name = 'WireMock', repo = 'wiremock/wiremock', url = 'https://wiremock.org', description, showStars, pulls } = {}) => ({
+const notable = ({ name = 'WireMock', repo = 'wiremock/wiremock', url = 'https://wiremock.org', description, showStars, repos, commits } = {}) => ({
   name,
   repo,
   url,
   description,
   showStars,
-  pulls,
+  repos,
+  commits,
 });
-
-const pull = ({ number = 1634, title = 'Reject combining scheduleAt and scheduleIn', repo } = {}) => ({ number, title, repo });
 
 const notableFile = (entries) => parseOssFile({ ...ossFile(), notable: entries });
 
@@ -214,74 +216,177 @@ test('notableProjects keeps the file order', () => {
   assert.deepEqual(notableProjects({ entries: file.notable, repos: [] }).map((item) => item.key), ['z/last', 'a/first']);
 });
 
-test('notableProjects names each pull request I list, in file order, without linking it', () => {
-  const file = notableFile([
-    notable({ repo: 'jobrunr/jobrunr', pulls: [pull({ number: 1634, title: 'First' }), pull({ number: 1650, title: 'Second' })] }),
-  ]);
+const SEARCH = 'is:pr is:merged author:someone';
 
-  const [result] = notableProjects({ entries: file.notable, repos: [] });
+const SHA = '041658618193b81f20dcfaf965cfe77853a7f76b';
 
-  assert.deepEqual(result.pulls, [
-    { label: '#1634', title: 'First' },
-    { label: '#1650', title: 'Second' },
-  ]);
+const mergedPull = ({ repo = 'jobrunr/jobrunr', number = 1634, title = 'fix(core): reject combining scheduleAt and scheduleIn', date = '2026-10-27' } = {}) => ({
+  repo,
+  number,
+  title,
+  date,
 });
 
-const SEARCH = 'is:pr is:merged author:someone';
+const mergedCommit = ({ repo = 'colinhacks/zod', sha = SHA, title = 'feat(lang): Added Gujarati locale', date = '2026-08-28' } = {}) => ({
+  repo,
+  sha,
+  title,
+  date,
+});
+
+const contributionsOf = ({ pulls = [], commits = [] } = {}) => ({ pulls, commits });
+
+const projectFor = ({ entry, contributions, pullRequestSearch = SEARCH, limit }) =>
+  notableProjects({ entries: notableFile([entry]).notable, repos: [], contributions, pullRequestSearch, limit })[0];
 
 test('parseOssFile reads the pull request search written in the file', () => {
   assert.equal(parseOssFile({ ...ossFile(), pullRequestSearch: ` ${SEARCH} ` }).pullRequestSearch, SEARCH);
 });
 
-test('notableProjects links to my pull requests in each repository it lists, using the search from the file', () => {
+test('parseOssFile reads extra repositories and commits for a notable project', () => {
+  const [entry] = notableFile([
+    notable({ repo: 'akash-network/website', repos: ['akash-network/awesome-akash'], commits: [{ sha: SHA, via: 3731 }] }),
+  ]).notable;
+
+  assert.deepEqual(entry.repos, ['akash-network/awesome-akash']);
+  assert.deepEqual(entry.commits, [{ sha: SHA, via: 3731 }]);
+});
+
+test('parseOssFile needs a full commit hash for every listed commit', () => {
+  assert.throws(() => notableFile([notable({ commits: [{ sha: 'abc123' }] })]), /content\/oss\.json/);
+});
+
+test('contributionRepos lists every repository whose pull requests are fetched, once each', () => {
   const file = notableFile([
-    notable({
-      repo: 'akash-network/website',
-      pulls: [pull({ repo: 'akash-network/awesome-akash', number: 692 }), pull({ number: 871 }), pull({ repo: 'akash-network/awesome-akash', number: 702 })],
-    }),
+    notable({ repo: 'akash-network/website', repos: ['akash-network/awesome-akash'] }),
+    notable({ repo: 'jobrunr/jobrunr' }),
+    notable({ repo: 'jobrunr/jobrunr' }),
   ]);
 
-  const [result] = notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH });
+  assert.deepEqual(contributionRepos(file), ['akash-network/website', 'akash-network/awesome-akash', 'jobrunr/jobrunr']);
+});
 
-  assert.deepEqual(result.pulls.map(({ label }) => label), ['awesome-akash#692', '#871', 'awesome-akash#702']);
-  assert.deepEqual(result.searches, [
+test('listedCommits names each commit to fetch with its repository', () => {
+  const file = notableFile([notable({ repo: 'colinhacks/zod', commits: [{ sha: SHA }] })]);
+
+  assert.deepEqual(listedCommits(file), [{ repo: 'colinhacks/zod', sha: SHA }]);
+});
+
+test('a project shows my merged pull requests in its repositories, newest first, with cleaned titles and no links', () => {
+  const project = projectFor({
+    entry: notable({ repo: 'jobrunr/jobrunr' }),
+    contributions: contributionsOf({
+      pulls: [
+        mergedPull({ number: 1634, title: 'fix(core): reject combining scheduleAt and scheduleIn', date: '2026-10-27' }),
+        mergedPull({ number: 1646, title: 'Stop retryOnException from spinning', date: '2026-11-30' }),
+        mergedPull({ repo: 'mdn/content', number: 1, title: 'Elsewhere', date: '2026-12-01' }),
+      ],
+    }),
+  });
+
+  assert.deepEqual(project.pulls, [
+    { label: '#1646', title: 'Stop retryOnException from spinning' },
+    { label: '#1634', title: 'Reject combining scheduleAt and scheduleIn' },
+  ]);
+});
+
+test('a project shows at most the newest five contributions by default', () => {
+  const pulls = Array.from({ length: 7 }, (_, index) => mergedPull({ number: index + 1, date: `2026-11-0${index + 1}` }));
+
+  const project = projectFor({ entry: notable({ repo: 'jobrunr/jobrunr' }), contributions: contributionsOf({ pulls }) });
+
+  assert.deepEqual(project.pulls.map(({ label }) => label), ['#7', '#6', '#5', '#4', '#3']);
+});
+
+test('pull requests the file says to skip are left out', () => {
+  const project = projectFor({
+    entry: { ...notable({ repo: 'mdn/content' }), skip: [46543] },
+    contributions: contributionsOf({
+      pulls: [
+        mergedPull({ repo: 'mdn/content', number: 46543, title: 'Fix typos', date: '2026-11-16' }),
+        mergedPull({ repo: 'mdn/content', number: 46832, title: 'blob: URL', date: '2026-12-07' }),
+      ],
+    }),
+  });
+
+  assert.deepEqual(project.pulls.map(({ label }) => label), ['#46832']);
+});
+
+test('a pull request in an extra repository names that repository', () => {
+  const project = projectFor({
+    entry: notable({ repo: 'akash-network/website', repos: ['akash-network/awesome-akash'] }),
+    contributions: contributionsOf({ pulls: [mergedPull({ repo: 'akash-network/awesome-akash', number: 692, title: 'feat: Add supabase deployment example' })] }),
+  });
+
+  assert.deepEqual(project.pulls, [{ label: 'awesome-akash#692', title: 'Add supabase deployment example' }]);
+});
+
+test('a listed commit shows its short hash, links to the commit and names the pull request it came through', () => {
+  const project = projectFor({
+    entry: notable({ repo: 'wiremock/wiremock', commits: [{ sha: SHA, via: 3731 }] }),
+    contributions: contributionsOf({ commits: [mergedCommit({ repo: 'wiremock/wiremock', title: 'test(jetty12): characterise request Content-Type' })] }),
+  });
+
+  assert.deepEqual(project.pulls, [
+    {
+      label: '0416586',
+      title: 'Characterise request Content-Type',
+      url: `https://github.com/wiremock/wiremock/commit/${SHA}`,
+      via: { label: '#3731', url: 'https://github.com/wiremock/wiremock/pull/3731' },
+    },
+  ]);
+});
+
+test('a listed commit whose details could not be fetched is still shown by its hash', () => {
+  const project = projectFor({ entry: notable({ repo: 'colinhacks/zod', commits: [{ sha: SHA }] }), contributions: contributionsOf() });
+
+  assert.deepEqual(project.pulls, [{ label: '0416586', title: 'Commit 0416586', url: `https://github.com/colinhacks/zod/commit/${SHA}` }]);
+});
+
+test('each repository with merged pull requests gets a search link, the main repository first', () => {
+  const project = projectFor({
+    entry: notable({ repo: 'akash-network/website', repos: ['akash-network/awesome-akash'] }),
+    contributions: contributionsOf({
+      pulls: [
+        mergedPull({ repo: 'akash-network/awesome-akash', number: 692, date: '2026-10-29' }),
+        mergedPull({ repo: 'akash-network/website', number: 871, date: '2026-10-18' }),
+      ],
+    }),
+  });
+
+  assert.deepEqual(project.searches, [
     { repo: 'akash-network/website', url: 'https://github.com/akash-network/website/pulls?q=is%3Apr+is%3Amerged+author%3Asomeone' },
     { repo: 'akash-network/awesome-akash', url: 'https://github.com/akash-network/awesome-akash/pulls?q=is%3Apr+is%3Amerged+author%3Asomeone' },
   ]);
 });
 
-const SHA = '041658618193b81f20dcfaf965cfe77853a7f76b';
+test('a project with only commits gets no pull request search link', () => {
+  const project = projectFor({
+    entry: notable({ repo: 'colinhacks/zod', commits: [{ sha: SHA }] }),
+    contributions: contributionsOf({ commits: [mergedCommit()] }),
+  });
 
-test('a commit merged upstream shows its short hash and links to the commit', () => {
-  const file = notableFile([notable({ repo: 'colinhacks/zod', pulls: [{ commit: SHA, title: 'Add a Gujarati locale' }] })]);
-
-  const [result] = notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH });
-
-  assert.deepEqual(result.pulls, [
-    { label: '0416586', title: 'Add a Gujarati locale', url: `https://github.com/colinhacks/zod/commit/${SHA}` },
-  ]);
-});
-
-test('a repository with only commits gets no pull request search link', () => {
-  const file = notableFile([notable({ repo: 'colinhacks/zod', pulls: [{ commit: SHA, title: 'Add a Gujarati locale' }] })]);
-
-  assert.deepEqual(notableProjects({ entries: file.notable, repos: [], pullRequestSearch: SEARCH })[0].searches, []);
-});
-
-test('parseOssFile needs a full commit hash or a pull request number for every change', () => {
-  assert.throws(() => notableFile([notable({ pulls: [{ commit: 'abc123', title: 'Short' }] })]), /content\/oss\.json/);
-  assert.throws(() => notableFile([notable({ pulls: [{ title: 'Nothing' }] })]), /content\/oss\.json/);
+  assert.deepEqual(project.searches, []);
 });
 
 test('without a pull request search in the file, no search links are made', () => {
-  const file = notableFile([notable({ pulls: [pull()] })]);
+  const [project] = notableProjects({
+    entries: notableFile([notable({ repo: 'jobrunr/jobrunr' })]).notable,
+    repos: [],
+    contributions: contributionsOf({ pulls: [mergedPull()] }),
+  });
 
-  assert.deepEqual(notableProjects({ entries: file.notable, repos: [] })[0].searches, []);
+  assert.deepEqual(project.searches, []);
 });
 
-test('parseOssFile needs a number and a title for every pull request', () => {
-  assert.throws(() => notableFile([notable({ pulls: [pull({ title: '' })] })]), /content\/oss\.json/);
-  assert.throws(() => notableFile([notable({ pulls: [pull({ number: 0 })] })]), /content\/oss\.json/);
+test('cleanTitle drops conventional-commit prefixes, bracket tags and backticks, and capitalises', () => {
+  assert.equal(cleanTitle('fix(core): reject combining scheduleAt'), 'Reject combining scheduleAt');
+  assert.equal(cleanTitle('[chore] Update links to archived oteps repo'), 'Update links to archived oteps repo');
+  assert.equal(cleanTitle('[exporter/logicmonitor] Retry on EOF'), 'Retry on EOF');
+  assert.equal(cleanTitle('docs(css): remove stale `flex-basis` warning on `flex` page'), 'Remove stale flex-basis warning on flex page');
+  assert.equal(cleanTitle('feat!: drop Node 18'), 'Drop Node 18');
+  assert.equal(cleanTitle('Fix typos'), 'Fix typos');
+  assert.equal(cleanTitle('blob: URL: mention the self-fetch exception'), 'blob: URL: mention the self-fetch exception');
 });
 
 test('firstSentence keeps only the first sentence', () => {

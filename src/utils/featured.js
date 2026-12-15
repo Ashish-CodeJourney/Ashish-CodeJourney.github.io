@@ -18,18 +18,10 @@ const entrySchema = z
   })
   .refine((entry) => entry.repo || entry.name, { message: 'needs a repo or a name' });
 
-const pullSchema = z.union([
-  z.object({
-    repo: optionalText,
-    number: z.number().int().positive(),
-    title: z.string().trim().min(1),
-  }),
-  z.object({
-    repo: optionalText,
-    commit: z.string().trim().regex(/^[0-9a-f]{40}$/),
-    title: z.string().trim().min(1),
-  }),
-]);
+const commitSchema = z.object({
+  sha: z.string().trim().regex(/^[0-9a-f]{40}$/),
+  via: z.number().int().positive().optional(),
+});
 
 const notableSchema = z.object({
   name: z.string().trim().min(1),
@@ -37,7 +29,9 @@ const notableSchema = z.object({
   url: optionalText,
   description: optionalText,
   showStars: z.boolean().optional(),
-  pulls: z.array(pullSchema).optional(),
+  repos: z.array(z.string().trim().min(1)).optional(),
+  commits: z.array(commitSchema).optional(),
+  skip: z.array(z.number().int().positive()).optional(),
 });
 
 const advisorySchema = z.object({
@@ -123,34 +117,81 @@ export const formatStars = (count) => {
 
 export const starsLabel = (count) => `${formatStars(count)} star${count === 1 ? '' : 's'}`;
 
-const toPull = (projectRepo, { repo = projectRepo, number, commit, title }) => {
-  const prefix = repo === projectRepo ? '' : repo.split('/')[1];
-  if (commit) return { label: `${prefix && `${prefix}@`}${commit.slice(0, 7)}`, title, url: `https://github.com/${repo}/commit/${commit}` };
-  return { label: `${prefix}#${number}`, title };
+export const contributionRepos = ({ notable }) => [...new Set(notable.flatMap((entry) => [entry.repo, ...(entry.repos ?? [])]))];
+
+export const listedCommits = ({ notable }) => notable.flatMap((entry) => (entry.commits ?? []).map(({ sha }) => ({ repo: entry.repo, sha })));
+
+const COMMIT_TYPES = 'feat|fix|docs?|chore|refactor|test|perf|build|ci|style|revert|data';
+const TYPE_PREFIX = new RegExp(`^(?:${COMMIT_TYPES})(?:\\([^)]*\\))?!?:\\s*`, 'i');
+const TAG_PREFIX = /^\[[^\]]+\]\s*/;
+
+const capitalised = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
+
+export const cleanTitle = (title) => {
+  const original = title.trim();
+  const stripped = original.replace(TAG_PREFIX, '').replace(TYPE_PREFIX, '');
+  const text = stripped.replaceAll('`', '').trim();
+  return stripped === original ? text : capitalised(text);
 };
 
-const searchesFor = ({ projectRepo, pulls, pullRequestSearch }) => {
+const DEFAULT_LIMIT = 5;
+
+const shortLabel = ({ repo, projectRepo, mark }) => `${repo === projectRepo ? '' : repo.split('/')[1]}${mark}`;
+
+const pullItem = (projectRepo, pull) => ({
+  date: pull.date,
+  item: { label: shortLabel({ repo: pull.repo, projectRepo, mark: `#${pull.number}` }), title: cleanTitle(pull.title) },
+});
+
+const commitItem = ({ projectRepo, commit, fetched }) => {
+  const short = commit.sha.slice(0, 7);
+  return {
+    date: fetched?.date ?? '',
+    item: {
+      label: short,
+      title: fetched ? cleanTitle(fetched.title) : `Commit ${short}`,
+      url: `https://github.com/${projectRepo}/commit/${commit.sha}`,
+      ...(commit.via && { via: { label: `#${commit.via}`, url: `https://github.com/${projectRepo}/pull/${commit.via}` } }),
+    },
+  };
+};
+
+const searchesFor = ({ projectRepos, pulls, pullRequestSearch }) => {
   if (!pullRequestSearch) return [];
   const query = new URLSearchParams({ q: pullRequestSearch }).toString();
-  const withPulls = pulls.filter((pull) => pull.number !== undefined).map(({ repo = projectRepo }) => repo);
-  return [...new Set([projectRepo, ...withPulls])].filter((repo) => withPulls.includes(repo)).map((repo) => ({
-    repo,
-    url: `https://github.com/${repo}/pulls?${query}`,
-  }));
+  const withPulls = new Set(pulls.map((pull) => pull.repo));
+  return projectRepos.filter((repo) => withPulls.has(repo)).map((repo) => ({ repo, url: `https://github.com/${repo}/pulls?${query}` }));
 };
 
-export const notableProjects = ({ entries, repos, pullRequestSearch }) =>
+const byNewest = (a, b) => b.date.localeCompare(a.date);
+
+const NO_CONTRIBUTIONS = { pulls: [], commits: [] };
+
+export const notableProjects = ({ entries, repos, contributions = NO_CONTRIBUTIONS, pullRequestSearch, limit = DEFAULT_LIMIT }) =>
   entries.map((entry) => {
     const details = detailsFor(repos, entry.repo);
     const description = entry.description ?? details?.description;
+    const projectRepos = [entry.repo, ...(entry.repos ?? [])];
+    const pulls = contributions.pulls.filter((pull) => projectRepos.includes(pull.repo));
+    const shown = pulls.filter((pull) => !(entry.skip ?? []).includes(pull.number));
+    const commits = (entry.commits ?? []).map((commit) =>
+      commitItem({
+        projectRepo: entry.repo,
+        commit,
+        fetched: contributions.commits.find((found) => found.repo === entry.repo && found.sha === commit.sha),
+      }),
+    );
     return {
       key: entry.repo,
       name: entry.name,
       url: entry.url ?? details?.url ?? `https://github.com/${entry.repo}`,
       description: description ? firstSentence(description) : null,
       stars: entry.showStars === false ? null : (details?.stars ?? null),
-      pulls: (entry.pulls ?? []).map((pull) => toPull(entry.repo, pull)),
-      searches: searchesFor({ projectRepo: entry.repo, pulls: entry.pulls ?? [], pullRequestSearch }),
+      pulls: [...shown.map((pull) => pullItem(entry.repo, pull)), ...commits]
+        .toSorted(byNewest)
+        .slice(0, limit)
+        .map(({ item }) => item),
+      searches: searchesFor({ projectRepos, pulls, pullRequestSearch }),
     };
   });
 

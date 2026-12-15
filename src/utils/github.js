@@ -63,6 +63,41 @@ export const loadOssData = async ({ fetchJson, repos, snapshot, warn }) => {
   }
 };
 
+const searchUrl = ({ search, repos }) =>
+  `${GITHUB_API}/search/issues?${new URLSearchParams({ q: [search, ...repos.map((repo) => `repo:${repo}`)].join(' '), per_page: '100' })}`;
+
+const toPull = (item) => ({
+  repo: item.repository_url.split('/repos/')[1],
+  number: item.number,
+  title: item.title,
+  date: (item.pull_request?.merged_at ?? item.closed_at).slice(0, 10),
+});
+
+const toCommit = ({ repo, sha }, details) => ({
+  repo,
+  sha,
+  title: details.commit.message.split('\n')[0],
+  date: details.commit.author.date.slice(0, 10),
+});
+
+const fetchPulls = async ({ fetchJson, search, repos }) =>
+  search && repos.length > 0 ? (await fetchJson(searchUrl({ search, repos }))).items.map(toPull) : [];
+
+const fetchCommit = async (fetchJson, commit) => toCommit(commit, await fetchJson(`${repoApiUrl(commit.repo)}/commits/${commit.sha}`));
+
+export const loadContributions = async ({ fetchJson, search, repos, commits, snapshot, warn }) => {
+  try {
+    const [pulls, fetchedCommits] = await Promise.all([
+      fetchPulls({ fetchJson, search, repos }),
+      Promise.all(commits.map((commit) => fetchCommit(fetchJson, commit))),
+    ]);
+    return { pulls, commits: fetchedCommits };
+  } catch (error) {
+    warn(`GitHub contributions skipped: ${error.message}`);
+    return snapshot?.contributions ?? { pulls: [], commits: [] };
+  }
+};
+
 export default {
   fetchJsonWithRetry,
   repoApiUrl,
@@ -70,4 +105,5 @@ export default {
   linkForOwnRepo,
   normaliseSnapshot,
   loadOssData,
+  loadContributions,
 };

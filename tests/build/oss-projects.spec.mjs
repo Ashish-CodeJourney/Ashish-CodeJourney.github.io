@@ -98,31 +98,33 @@ test('open source page says how many projects I am a core contributor to', async
   assert.match(section, new RegExp(`as a core contributor to ${count} projects?`));
 });
 
-test('every well-known project names its merged pull requests and links to all of mine there as a GitHub search', async () => {
+test('every well-known project shows its merged contributions, newest five at most, with listed commits linked', async () => {
   const section = sectionOf(await ossHtml(), 'contributing');
   const { notable = [], pullRequestSearch } = await ossFile();
   const query = new URLSearchParams({ q: pullRequestSearch }).toString();
 
   assert.ok(pullRequestSearch, 'content/oss.json should hold the pull request search');
   assert.match(section, /<h3[^>]*>Contributions merged upstream<\/h3>/);
-  assert.doesNotMatch(section, /github\.com\/[^"/]+\/[^"/]+\/pull\/\d+/);
   notable.forEach((entry) => {
-    assert.ok(entry.pulls?.length > 0, `${entry.repo} should list its merged pull requests`);
     const row = section.split(`data-notable="${entry.repo}"`)[1].split('data-notable=')[0];
-    entry.pulls.forEach(({ repo = entry.repo, number, commit, title }) => {
-      assert.ok(row.includes(escapeHtml(title)), `${title} should be shown`);
-      if (commit) {
-        assert.ok(row.includes(`href="https://github.com/${repo}/commit/${commit}"`), `${repo}@${commit} should link to the commit`);
-        assert.ok(row.includes(commit.slice(0, 7)), `${repo}@${commit} should show its short hash`);
-        return;
-      }
-      assert.ok(row.includes(`#${number}`), `${repo}#${number} should be named`);
-      assert.ok(
-        row.includes(`href="https://github.com/${repo}/pulls?${query}"`),
-        `${entry.name} should link to all my pull requests in ${repo}`,
-      );
+    const items = row.split('<ul class="pulls"')[1].split('</ul>')[0].match(/<li\b/g) ?? [];
+    assert.ok(items.length > 0 && items.length <= 5, `${entry.repo} should show between one and five contributions`);
+    (entry.commits ?? []).forEach(({ sha, via }) => {
+      assert.ok(row.includes(`href="https://github.com/${entry.repo}/commit/${sha}"`), `${entry.repo}@${sha} should link to the commit`);
+      if (via) assert.ok(row.includes(`href="https://github.com/${entry.repo}/pull/${via}"`), `${entry.repo}@${sha} should name #${via}`);
     });
+    if (/class="num"[^>]*>[a-z-]*#\d+</.test(row)) {
+      assert.ok(row.includes(`href="https://github.com/${entry.repo}/pulls?${query}"`) || (entry.repos ?? []).some((repo) => row.includes(`href="https://github.com/${repo}/pulls?${query}"`)), `${entry.name} should link to my merged pull requests`);
+    }
   });
+});
+
+test('contribution titles read as plain sentences, without commit prefixes', async () => {
+  const section = sectionOf(await ossHtml(), 'contributing');
+  const titles = [...section.matchAll(/<span class="num"[^>]*>[^<]+<\/span>\s*([^<]+)/g)].map((match) => match[1].trim());
+
+  assert.ok(titles.length > 0);
+  titles.forEach((title) => assert.doesNotMatch(title, /^(feat|fix|docs?|chore|refactor|test)(\(|:)|^\[/i, title));
 });
 
 test('open source page lists the well-known projects I have contributed to, in file order, with their stars', async () => {

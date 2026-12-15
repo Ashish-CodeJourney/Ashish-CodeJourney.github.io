@@ -1,3 +1,4 @@
+import type { Contributions } from './featured.js';
 export type ApiRepo = {
   full_name: string;
   html_url: string;
@@ -26,7 +27,7 @@ export type OssData = {
   readonly repos: readonly Repo[];
 };
 
-export type OssSnapshot = readonly unknown[] | { readonly repos?: readonly Repo[] };
+export type OssSnapshot = readonly unknown[] | { readonly repos?: readonly Repo[]; readonly contributions?: Contributions };
 
 export type FetchJson = (url: string) => Promise<unknown>;
 
@@ -61,6 +62,15 @@ export const loadOssData: (options: {
   readonly warn: (message: string) => void;
 }) => Promise<OssData>;
 
+export const loadContributions: (options: {
+  readonly fetchJson: FetchJson;
+  readonly search: string | undefined;
+  readonly repos: readonly string[];
+  readonly commits: ReadonlyArray<{ readonly repo: string; readonly sha: string }>;
+  readonly snapshot: OssSnapshot;
+  readonly warn: (message: string) => void;
+}) => Promise<Contributions>;
+
 declare const github: {
   fetchJsonWithRetry: typeof fetchJsonWithRetry;
   repoApiUrl: typeof repoApiUrl;
@@ -68,6 +78,7 @@ declare const github: {
   linkForOwnRepo: typeof linkForOwnRepo;
   normaliseSnapshot: typeof normaliseSnapshot;
   loadOssData: typeof loadOssData;
+  loadContributions: typeof loadContributions;
 };
 
 export default github;

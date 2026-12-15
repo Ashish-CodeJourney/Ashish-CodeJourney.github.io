@@ -7,7 +7,7 @@ import NotableList from '../components/oss/NotableList.astro';
 import AdvisoryRows from '../components/oss/AdvisoryRows.astro';
 import github from '../utils/github.js';
 import { SITE } from '../site.config';
-import { parseOssFile, listedRepos, featuredProjects, notableProjects, contributingLede } from '../utils/featured.js';
+import { parseOssFile, listedRepos, featuredProjects, notableProjects, contributingLede, contributionRepos, listedCommits } from '../utils/featured.js';
 import { communityRows, communityNotes } from '../utils/community.js';
 import { toSlug } from '../utils/slug';
 import snapshot from '../data/github-snapshot.json';
@@ -19,12 +19,20 @@ const file = parseOssFile(Object.values(ossFiles)[0]);
 
 const [projects, community] = await Promise.all([getCollection('projects'), getCollection('community')]);
 
-const { repos } = await github.loadOssData({
-  fetchJson: (url) => github.fetchJsonWithRetry(url, { fetch, token: process.env.GITHUB_TOKEN }),
-  repos: listedRepos(file),
-  snapshot,
-  warn: (message) => console.warn(message),
-});
+const fetchJson = (url: string) => github.fetchJsonWithRetry(url, { fetch, token: process.env.GITHUB_TOKEN });
+const warn = (message: string) => console.warn(message);
+
+const [{ repos }, contributions] = await Promise.all([
+  github.loadOssData({ fetchJson, repos: listedRepos(file), snapshot, warn }),
+  github.loadContributions({
+    fetchJson,
+    search: file.pullRequestSearch,
+    repos: contributionRepos(file),
+    commits: listedCommits(file),
+    snapshot,
+    warn,
+  }),
+]);
 
 const projectPages = projects.map((project) => ({ href: `/projects/${toSlug(project.id)}/`, github: project.data.github }));
 
@@ -34,7 +42,7 @@ const ownProjects = featuredProjects({ entries: file.ownProjects, repos }).map((
   url: project.url && github.linkForOwnRepo({ url: project.url, projects: projectPages }),
 }));
 const contributing = featuredProjects({ entries: file.contributions, repos });
-const notable = notableProjects({ entries: file.notable, repos, pullRequestSearch: file.pullRequestSearch });
+const notable = notableProjects({ entries: file.notable, repos, contributions, pullRequestSearch: file.pullRequestSearch });
 const contributingIntro = contributingLede({ core: contributing.length, notable: notable.length });
 
 const communityEntries = community.map((entry) => entry.data);

@@ -8,6 +8,7 @@ const {
   toRepo,
   linkForOwnRepo,
   normaliseSnapshot,
+  loadContributions,
   loadOssData,
 } = github;
 
@@ -225,4 +226,101 @@ test('loadOssData accepts the old array snapshot', async () => {
   });
 
   assert.deepEqual(data, { repos: [] });
+});
+
+const SHA = 'f18bb517621bbcdbc93aa3d928f127f049fcdd2f';
+
+const searchItem = ({ repo = 'jobrunr/jobrunr', number = 1634, title = 'Reject scheduleAt', mergedAt = '2026-10-27T16:15:38Z' } = {}) => ({
+  repository_url: `https://api.github.com/repos/${repo}`,
+  number,
+  title,
+  closed_at: mergedAt,
+  pull_request: { merged_at: mergedAt },
+});
+
+const commitDetails = ({ sha = SHA, message = 'test(jetty12): characterise Content-Type\n\nBody', date = '2026-11-02T10:17:31Z' } = {}) => ({
+  sha,
+  commit: { message, author: { date } },
+});
+
+const contributionsApi = (responses) => {
+  const requested = [];
+  const fetchJson = async (url) => {
+    requested.push(url);
+    const match = Object.entries(responses).find(([prefix]) => url.startsWith(prefix));
+    if (!match) throw new Error(`404 from ${url}`);
+    return match[1];
+  };
+  return { fetchJson, requested };
+};
+
+test('loadContributions finds my merged pull requests in every listed repository with one search, and fetches each listed commit', async () => {
+  const { fetchJson, requested } = contributionsApi({
+    'https://api.github.com/search/issues': { items: [searchItem(), searchItem({ repo: 'mdn/content', number: 46832, title: 'blob: URL', mergedAt: '2026-12-07T21:08:45Z' })] },
+    [`https://api.github.com/repos/wiremock/wiremock/commits/${SHA}`]: commitDetails(),
+  });
+
+  const data = await loadContributions({
+    fetchJson,
+    search: 'is:pr is:merged author:someone',
+    repos: ['jobrunr/jobrunr', 'mdn/content'],
+    commits: [{ repo: 'wiremock/wiremock', sha: SHA }],
+    snapshot: {},
+    warn: () => {},
+  });
+
+  assert.deepEqual(data, {
+    pulls: [
+      { repo: 'jobrunr/jobrunr', number: 1634, title: 'Reject scheduleAt', date: '2026-10-27' },
+      { repo: 'mdn/content', number: 46832, title: 'blob: URL', date: '2026-12-07' },
+    ],
+    commits: [{ repo: 'wiremock/wiremock', sha: SHA, title: 'test(jetty12): characterise Content-Type', date: '2026-11-02' }],
+  });
+  assert.equal(
+    requested[0],
+    'https://api.github.com/search/issues?q=is%3Apr+is%3Amerged+author%3Asomeone+repo%3Ajobrunr%2Fjobrunr+repo%3Amdn%2Fcontent&per_page=100',
+  );
+});
+
+test('loadContributions makes no search without a search or repositories', async () => {
+  const { fetchJson, requested } = contributionsApi({});
+
+  const data = await loadContributions({ fetchJson, search: undefined, repos: ['jobrunr/jobrunr'], commits: [], snapshot: {}, warn: () => {} });
+
+  assert.deepEqual(data, { pulls: [], commits: [] });
+  assert.deepEqual(requested, []);
+});
+
+test('loadContributions falls back to the snapshot and warns when GitHub cannot be reached', async () => {
+  const warnings = [];
+  const saved = { pulls: [{ repo: 'jobrunr/jobrunr', number: 1634, title: 'Saved', date: '2026-10-27' }], commits: [] };
+
+  const data = await loadContributions({
+    fetchJson: async () => {
+      throw new Error('offline');
+    },
+    search: 'is:pr is:merged author:someone',
+    repos: ['jobrunr/jobrunr'],
+    commits: [],
+    snapshot: { repos: [], contributions: saved },
+    warn: (message) => warnings.push(message),
+  });
+
+  assert.deepEqual(data, saved);
+  assert.deepEqual(warnings, ['GitHub contributions skipped: offline']);
+});
+
+test('loadContributions reads a snapshot without contributions as none', async () => {
+  const data = await loadContributions({
+    fetchJson: async () => {
+      throw new Error('offline');
+    },
+    search: 'is:pr',
+    repos: ['jobrunr/jobrunr'],
+    commits: [],
+    snapshot: { repos: [] },
+    warn: () => {},
+  });
+
+  assert.deepEqual(data, { pulls: [], commits: [] });
 });

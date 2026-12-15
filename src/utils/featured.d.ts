@@ -25,6 +25,9 @@ export type NotableEntry = {
   readonly url?: string;
   readonly description?: string;
   readonly showStars?: boolean;
+  readonly repos?: ReadonlyArray<string>;
+  readonly commits?: ReadonlyArray<{ readonly sha: string; readonly via?: number }>;
+  readonly skip?: ReadonlyArray<number>;
 };
 
 export type NotableProject = {
@@ -46,7 +49,20 @@ export type PullRequest = {
   readonly label: string;
   readonly title: string;
   readonly url?: string;
+  readonly via?: { readonly label: string; readonly url: string };
 };
+
+export type MergedPull = { readonly repo: string; readonly number: number; readonly title: string; readonly date: string };
+
+export type MergedCommit = { readonly repo: string; readonly sha: string; readonly title: string; readonly date: string };
+
+export type Contributions = { readonly pulls: ReadonlyArray<MergedPull>; readonly commits: ReadonlyArray<MergedCommit> };
+
+export function contributionRepos(file: OssFile): string[];
+
+export function listedCommits(file: OssFile): Array<{ repo: string; sha: string }>;
+
+export function cleanTitle(title: string): string;
 
 export type Advisory = {
   readonly id: string;
@@ -81,7 +97,9 @@ export function featuredProjects(options: {
 export function notableProjects(options: {
   readonly entries: ReadonlyArray<NotableEntry>;
   readonly repos: ReadonlyArray<Repo>;
+  readonly contributions?: Contributions;
   readonly pullRequestSearch?: string;
+  readonly limit?: number;
 }): NotableProject[];
 
 export function firstSentence(text: string): string;
