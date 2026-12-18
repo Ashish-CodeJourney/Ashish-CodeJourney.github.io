@@ -124,13 +124,14 @@ export const listedCommits = ({ notable }) => notable.flatMap((entry) => (entry.
 const COMMIT_TYPES = 'feat|fix|docs?|chore|refactor|test|perf|build|ci|style|revert|data';
 const TYPE_PREFIX = new RegExp(`^(?:${COMMIT_TYPES})(?:\\([^)]*\\))?!?:\\s*`, 'i');
 const TAG_PREFIX = /^\[[^\]]+\]\s*/;
+const ISSUE_SUFFIX = /\s*\(?#\d+\)?$/;
 
 const capitalised = (text) => `${text.charAt(0).toUpperCase()}${text.slice(1)}`;
 
 export const cleanTitle = (title) => {
   const original = title.trim();
   const stripped = original.replace(TAG_PREFIX, '').replace(TYPE_PREFIX, '');
-  const text = stripped.replaceAll('`', '').trim();
+  const text = stripped.replace(ISSUE_SUFFIX, '').replaceAll('`', '').trim();
   return stripped === original ? text : capitalised(text);
 };
 

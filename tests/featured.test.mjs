@@ -389,6 +389,12 @@ test('cleanTitle drops conventional-commit prefixes, bracket tags and backticks,
   assert.equal(cleanTitle('blob: URL: mention the self-fetch exception'), 'blob: URL: mention the self-fetch exception');
 });
 
+test('cleanTitle drops a trailing issue reference', () => {
+  assert.equal(cleanTitle('fix(appset): log the git directory list only at debug level (#16815)'), 'Log the git directory list only at debug level');
+  assert.equal(cleanTitle('Fix analogy for chained promises #33742'), 'Fix analogy for chained promises');
+  assert.equal(cleanTitle('Use #hash routing in the docs'), 'Use #hash routing in the docs');
+});
+
 test('firstSentence keeps only the first sentence', () => {
   assert.equal(firstSentence('The official source. Home to 14,000 pages! More.'), 'The official source.');
   assert.equal(firstSentence('Is it fast? Yes.'), 'Is it fast?');

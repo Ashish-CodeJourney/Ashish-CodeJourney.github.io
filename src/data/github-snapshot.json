@@ -25,7 +25,7 @@
         "static-site-generator",
         "typescript"
       ],
-      "pushedAt": "2026-11-30",
+      "pushedAt": "2026-12-15",
       "fork": false,
       "archived": false
     },
@@ -54,7 +54,7 @@
       "url": "https://github.com/kubernetes-sigs/external-dns",
       "description": "Configure external DNS servers dynamically from Kubernetes resources",
       "language": "Go",
-      "stars": 9185,
+      "stars": 9186,
       "topics": [
         "aws",
         "clouddns",
@@ -75,11 +75,39 @@
       "archived": false
     },
     {
+      "repo": "argoproj/argo-cd",
+      "url": "https://github.com/argoproj/argo-cd",
+      "description": "Declarative Continuous Deployment for Kubernetes",
+      "language": "Go",
+      "stars": 24838,
+      "topics": [
+        "argo",
+        "argo-cd",
+        "cd",
+        "ci-cd",
+        "cicd",
+        "continuous-delivery",
+        "continuous-deployment",
+        "devops",
+        "docker",
+        "gitops",
+        "hacktoberfest",
+        "helm",
+        "jsonnet",
+        "kubernetes",
+        "kustomize",
+        "pipeline"
+      ],
+      "pushedAt": "2026-12-18",
+      "fork": false,
+      "archived": false
+    },
+    {
       "repo": "jobrunr/jobrunr",
       "url": "https://github.com/jobrunr/jobrunr",
       "description": "An extremely easy way to perform background processing in Java. Backed by persistent storage. Open and free for commercial use.",
       "language": "Java",
-      "stars": 3121,
+      "stars": 3122,
       "topics": [
         "background-jobs",
         "java",
@@ -91,7 +119,7 @@
         "scheduler",
         "scheduling"
       ],
-      "pushedAt": "2026-12-10",
+      "pushedAt": "2026-12-17",
       "fork": false,
       "archived": false
     },
@@ -100,7 +128,7 @@
       "url": "https://github.com/wiremock/wiremock",
       "description": "A tool for mocking HTTP services",
       "language": "Java",
-      "stars": 7469,
+      "stars": 7473,
       "topics": [
         "apis",
         "hacktoberfest",
@@ -114,7 +142,7 @@
         "wiremock",
         "xml"
       ],
-      "pushedAt": "2026-12-15",
+      "pushedAt": "2026-12-18",
       "fork": false,
       "archived": false
     },
@@ -123,7 +151,7 @@
       "url": "https://github.com/colinhacks/zod",
       "description": "TypeScript-first schema validation with static type inference",
       "language": "TypeScript",
-      "stars": 44553,
+      "stars": 44586,
       "topics": [
         "runtime-validation",
         "schema-validation",
@@ -140,7 +168,7 @@
       "url": "https://github.com/mdn/content",
       "description": "The official source for MDN Web Docs content. Home to over 14,000 pages of documentation about HTML, CSS, JS, HTTP, Web APIs, and more.",
       "language": "Markdown",
-      "stars": 11212,
+      "stars": 11217,
       "topics": [
         "css",
         "documentation",
@@ -153,7 +181,7 @@
         "web-development",
         "web-standards"
       ],
-      "pushedAt": "2026-12-15",
+      "pushedAt": "2026-12-18",
       "fork": false,
       "archived": false
     },
@@ -164,7 +192,7 @@
       "language": "TypeScript",
       "stars": 159,
       "topics": [],
-      "pushedAt": "2026-12-14",
+      "pushedAt": "2026-12-17",
       "fork": false,
       "archived": false
     },
@@ -173,18 +201,24 @@
       "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
       "description": "Contrib repository for the OpenTelemetry Collector",
       "language": "Go",
-      "stars": 5103,
+      "stars": 5109,
       "topics": [
         "open-telemetry",
         "opentelemetry"
       ],
-      "pushedAt": "2026-12-15",
+      "pushedAt": "2026-12-18",
       "fork": false,
       "archived": false
     }
   ],
   "contributions": {
     "pulls": [
+      {
+        "repo": "argoproj/argo-cd",
+        "number": 31781,
+        "title": "fix(appset): log the git directory list only at debug level (#16815)",
+        "date": "2026-12-17"
+      },
       {
         "repo": "kubernetes-sigs/external-dns",
         "number": 7037,
