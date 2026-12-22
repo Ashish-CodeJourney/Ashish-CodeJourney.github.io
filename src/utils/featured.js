@@ -141,7 +141,11 @@ const shortLabel = ({ repo, projectRepo, mark }) => `${repo === projectRepo ? ''
 
 const pullItem = (projectRepo, pull) => ({
   date: pull.date,
-  item: { label: shortLabel({ repo: pull.repo, projectRepo, mark: `#${pull.number}` }), title: cleanTitle(pull.title) },
+  item: {
+    label: shortLabel({ repo: pull.repo, projectRepo, mark: `#${pull.number}` }),
+    title: cleanTitle(pull.title),
+    url: `https://github.com/${pull.repo}/pull/${pull.number}`,
+  },
 });
 
 const commitItem = ({ projectRepo, commit, fetched }) => {

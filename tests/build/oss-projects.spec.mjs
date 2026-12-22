@@ -119,6 +119,17 @@ test('every well-known project shows its merged contributions, newest five at mo
   });
 });
 
+test('every pull request number and title links to that pull request', async () => {
+  const section = sectionOf(await ossHtml(), 'contributing');
+  const pulls = [...section.matchAll(/<li[^>]*>\s*(<a href="([^"]+)"[^>]*>)?<span class="num"[^>]*>([a-z-]*)#(\d+)<\/span>/g)];
+
+  assert.ok(pulls.length > 0);
+  pulls.forEach(([, anchor, url, , number]) => {
+    assert.ok(anchor, `#${number} should be a link`);
+    assert.match(url, new RegExp(`^https://github\\.com/[^/]+/[^/]+/pull/${number}$`), `#${number} should link to its pull request`);
+  });
+});
+
 test('contribution titles read as plain sentences, without commit prefixes', async () => {
   const section = sectionOf(await ossHtml(), 'contributing');
   const titles = [...section.matchAll(/<span class="num"[^>]*>[^<]+<\/span>\s*([^<]+)/g)].map((match) => match[1].trim());

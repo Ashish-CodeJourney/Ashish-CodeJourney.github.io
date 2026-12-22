@@ -54,7 +54,7 @@
       "url": "https://github.com/kubernetes-sigs/external-dns",
       "description": "Configure external DNS servers dynamically from Kubernetes resources",
       "language": "Go",
-      "stars": 9186,
+      "stars": 9187,
       "topics": [
         "aws",
         "clouddns",
@@ -70,7 +70,7 @@
         "kubernetes",
         "route53"
       ],
-      "pushedAt": "2026-12-14",
+      "pushedAt": "2026-12-18",
       "fork": false,
       "archived": false
     },
@@ -79,7 +79,7 @@
       "url": "https://github.com/argoproj/argo-cd",
       "description": "Declarative Continuous Deployment for Kubernetes",
       "language": "Go",
-      "stars": 24838,
+      "stars": 24858,
       "topics": [
         "argo",
         "argo-cd",
@@ -98,7 +98,7 @@
         "kustomize",
         "pipeline"
       ],
-      "pushedAt": "2026-12-18",
+      "pushedAt": "2026-12-21",
       "fork": false,
       "archived": false
     },
@@ -119,7 +119,7 @@
         "scheduler",
         "scheduling"
       ],
-      "pushedAt": "2026-12-17",
+      "pushedAt": "2026-12-18",
       "fork": false,
       "archived": false
     },
@@ -128,7 +128,7 @@
       "url": "https://github.com/wiremock/wiremock",
       "description": "A tool for mocking HTTP services",
       "language": "Java",
-      "stars": 7473,
+      "stars": 7476,
       "topics": [
         "apis",
         "hacktoberfest",
@@ -142,7 +142,7 @@
         "wiremock",
         "xml"
       ],
-      "pushedAt": "2026-12-18",
+      "pushedAt": "2026-12-21",
       "fork": false,
       "archived": false
     },
@@ -151,7 +151,7 @@
       "url": "https://github.com/colinhacks/zod",
       "description": "TypeScript-first schema validation with static type inference",
       "language": "TypeScript",
-      "stars": 44586,
+      "stars": 44627,
       "topics": [
         "runtime-validation",
         "schema-validation",
@@ -159,7 +159,7 @@
         "type-inference",
         "typescript"
       ],
-      "pushedAt": "2026-12-15",
+      "pushedAt": "2026-12-19",
       "fork": false,
       "archived": false
     },
@@ -168,7 +168,7 @@
       "url": "https://github.com/mdn/content",
       "description": "The official source for MDN Web Docs content. Home to over 14,000 pages of documentation about HTML, CSS, JS, HTTP, Web APIs, and more.",
       "language": "Markdown",
-      "stars": 11217,
+      "stars": 11228,
       "topics": [
         "css",
         "documentation",
@@ -181,7 +181,7 @@
         "web-development",
         "web-standards"
       ],
-      "pushedAt": "2026-12-18",
+      "pushedAt": "2026-12-21",
       "fork": false,
       "archived": false
     },
@@ -201,12 +201,12 @@
       "url": "https://github.com/open-telemetry/opentelemetry-collector-contrib",
       "description": "Contrib repository for the OpenTelemetry Collector",
       "language": "Go",
-      "stars": 5109,
+      "stars": 5113,
       "topics": [
         "open-telemetry",
         "opentelemetry"
       ],
-      "pushedAt": "2026-12-18",
+      "pushedAt": "2026-12-21",
       "fork": false,
       "archived": false
     }
@@ -218,6 +218,12 @@
         "number": 31781,
         "title": "fix(appset): log the git directory list only at debug level (#16815)",
         "date": "2026-12-17"
+      },
+      {
+        "repo": "kubernetes-sigs/external-dns",
+        "number": 7054,
+        "title": "fix(endpoint): reject EncryptText nonces that are not 12 bytes",
+        "date": "2026-12-18"
       },
       {
         "repo": "kubernetes-sigs/external-dns",

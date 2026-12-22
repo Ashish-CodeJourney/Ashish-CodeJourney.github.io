@@ -272,7 +272,7 @@ test('listedCommits names each commit to fetch with its repository', () => {
   assert.deepEqual(listedCommits(file), [{ repo: 'colinhacks/zod', sha: SHA }]);
 });
 
-test('a project shows my merged pull requests in its repositories, newest first, with cleaned titles and no links', () => {
+test('a project shows my merged pull requests in its repositories, newest first, with cleaned titles, each linked to its pull request', () => {
   const project = projectFor({
     entry: notable({ repo: 'jobrunr/jobrunr' }),
     contributions: contributionsOf({
@@ -285,8 +285,8 @@ test('a project shows my merged pull requests in its repositories, newest first,
   });
 
   assert.deepEqual(project.pulls, [
-    { label: '#1646', title: 'Stop retryOnException from spinning' },
-    { label: '#1634', title: 'Reject combining scheduleAt and scheduleIn' },
+    { label: '#1646', title: 'Stop retryOnException from spinning', url: 'https://github.com/jobrunr/jobrunr/pull/1646' },
+    { label: '#1634', title: 'Reject combining scheduleAt and scheduleIn', url: 'https://github.com/jobrunr/jobrunr/pull/1634' },
   ]);
 });
 
@@ -318,7 +318,9 @@ test('a pull request in an extra repository names that repository', () => {
     contributions: contributionsOf({ pulls: [mergedPull({ repo: 'akash-network/awesome-akash', number: 692, title: 'feat: Add supabase deployment example' })] }),
   });
 
-  assert.deepEqual(project.pulls, [{ label: 'awesome-akash#692', title: 'Add supabase deployment example' }]);
+  assert.deepEqual(project.pulls, [
+    { label: 'awesome-akash#692', title: 'Add supabase deployment example', url: 'https://github.com/akash-network/awesome-akash/pull/692' },
+  ]);
 });
 
 test('a listed commit shows its short hash, links to the commit and names the pull request it came through', () => {
