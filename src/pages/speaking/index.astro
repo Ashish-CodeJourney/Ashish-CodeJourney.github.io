@@ -15,16 +15,15 @@ const rows = talks.map((talk) => ({
   summary: talk.data.event,
 }));
 
-const latest = talks[0];
 const invite = inviteMailto({ email: SITE.email, subject: 'Speaking invitation: [event name]' });
 
-const shortBio = `${SITE.author} is a software engineer and open source contributor. He speaks at meetups, writes about code and about life, and is usually found making friends with street cats.`;
+const shortBio = `${SITE.author} is a software engineer and open source contributor whose fixes have been merged into Kubernetes-SIGs, Argo CD, and OpenTelemetry. He maintains WeDoTDD.com, speaks at meetups, and is usually found making friends with street cats.`;
 
 const longBio = [
-  `${SITE.author} is a software engineer and open source contributor, curious by nature and a builder by choice.`,
-  latest ? `He speaks at developer meetups; his most recent talk, “${latest.data.title}”, was at ${latest.data.event}.` : 'He speaks at developer meetups.',
-  'He writes technical posts about the tools he works with and personal essays about everything else, and spends a lot of his time at meetups and startup events.',
-  'Away from the desk he is usually making friends with street cats, with a cup of chai close by.',
+  `${SITE.author} is a software engineer and open source contributor who likes finding small gaps in big projects.`,
+  'His fixes have been merged into Kubernetes-SIGs, Argo CD, OpenTelemetry, and many more and he maintains WeDoTDD.com and satteri-plugins, a set of Markdown plugins for Astro.',
+  'He speaks at meetups about open source and software quality.',
+  'He writes about code and about life, and is usually found making friends with street cats.',
 ].join(' ');
 
 const bios = [
