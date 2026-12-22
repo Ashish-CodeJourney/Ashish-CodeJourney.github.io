@@ -4,6 +4,13 @@ export const SITE = {
   title: data.title,
   description: data.description,
   author: data.author,
+  headline: data.headline,
+  tagline: data.tagline,
+  summary: data.summary,
+  intro: data.intro,
+  bio: data.bio,
+  about: data.about,
+  footerPrompt: data.footerPrompt,
   email: data.email,
   location: data.location,
   availability: data.availability,
@@ -23,7 +30,4 @@ export const LINKS = data.links as ReadonlyArray<{
   icon: LinkIconName;
 }>;
 
-export const RESUMES = [
-  { title: 'Software Engineer', href: '/resume/software-engineer', pdf: '/Ashish_Vaghela_Software_Engineer.pdf' },
-  { title: 'Developer Advocate', href: '/resume/developer-advocate', pdf: '/Ashish_Vaghela_Developer_Advocate.pdf' },
-] as const;
+export const RESUMES = data.resumes.map(({ title, slug, file }) => ({ title, href: `/resume/${slug}`, pdf: `/${file}` }));

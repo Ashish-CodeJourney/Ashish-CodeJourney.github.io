@@ -17,7 +17,7 @@ const skills = resume.flatMap((entry) => (entry.kind === 'skills' ? [entry] : []
 const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry] : [])).toSorted(byNewestStart);
 ---
 
-<BaseLayout title="About" description={`About ${SITE.author}: software engineer, open source contributor, meetup regular and friend to street cats.`}>
+<BaseLayout title="About" description={SITE.about.description}>
   <div class="wrap about">
     <div class="intro">
       <div class="prose story">
@@ -35,8 +35,7 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
       <aside class="side" aria-label="A photo and a few true things">
         <img class="portrait" src="/avatar.jpg" alt={SITE.author} width="400" height="400" loading="eager" decoding="async" />
         <div class="small-print">
-          <p>Usually holding a cup of chai.</p>
-          <p>Always happy to stop for a street cat.</p>
+          {SITE.about.notes.map((note) => <p>{note}</p>)}
         </div>
         <p class="status"><strong>{SITE.availability}</strong> <span>{SITE.location}</span></p>
         <ResumeLinks layout="panel" />
@@ -76,10 +75,7 @@ const education = resume.flatMap((entry) => (entry.kind === 'education' ? [entry
     <section class="block" aria-labelledby="community">
       <h2 id="community">Open source and community</h2>
       <div class="block-body">
-        <p class="lede">
-          Outside work I'm a core contributor to AceUnit and ReqCover, maintain my own Sätteri plugins (10k+ weekly npm downloads), and help run
-          Open Source Weekend and the Ahmedabad Developer Club.
-        </p>
+        <p class="lede">{SITE.about.community}</p>
         <p class="cta">
           <a href="/oss/">See my open source work and community roles</a>
           <a href="/speaking/">My talks</a>

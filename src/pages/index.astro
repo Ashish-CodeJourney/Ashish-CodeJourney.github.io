@@ -6,6 +6,7 @@ import Ridgeline from '../components/Ridgeline.astro';
 import PostRows from '../components/PostRows.astro';
 import { toSlug } from '../utils/slug';
 import { SITE } from '../site.config';
+import { parseOssFile } from '../utils/featured.js';
 import type { NecklacePiece } from '../utils/necklace.js';
 
 const [technical, writings, talks] = await Promise.all([
@@ -33,17 +34,18 @@ const toRow = (base: string) => (entry: { id: string; data: { title: string; dat
 const latestTechnical = newestFirst(technical).slice(0, 4).map(toRow('technical'));
 const latestWritings = newestFirst(writings).slice(0, 4).map(toRow('writings'));
 const latestTalk = newestFirst(talks)[0];
+
+const ossFiles: Record<string, unknown> = import.meta.glob('../../content/oss.json', { eager: true, import: 'default' });
+const [topUpstream, nextUpstream] = parseOssFile(Object.values(ossFiles)[0]).notable;
+const nameLines = SITE.author.split(' ');
 ---
 
-<BaseLayout description="Ashish Vaghela is a software engineer and open source contributor who writes about code, talks at meetups, and keeps a notebook about everything else.">
+<BaseLayout description={SITE.summary}>
   <section class="hero" aria-labelledby="hero-name">
     <div class="wrap">
       <p class="greeting" id="greeting">Hi, I'm</p>
-      <h1 id="hero-name">Ashish<br />Vaghela</h1>
-      <p class="intro">
-        I'm a software engineer who builds reliable systems that scale, contributes to open source, and speaks at meetups.
-        I also write, about code and about life.
-      </p>
+      <h1 id="hero-name">{nameLines.map((line, index) => <>{index > 0 && <br />}{line}</>)}</h1>
+      <p class="intro">{SITE.intro}</p>
       <p class="status"><span class="beacon" aria-hidden="true"></span><span>{SITE.availability} <span class="where">{SITE.location}</span></span></p>
       <p class="hero-cta">
         <a class="primary" href="/resume" target="_blank" rel="noopener">View résumé</a>
@@ -74,7 +76,7 @@ const latestTalk = newestFirst(talks)[0];
     <dl>
       <div>
         <dt><a href="/oss/">Open source</a></dt>
-        <dd>My own projects, the ones I'm a core contributor to, and well-known projects I've contributed to, like MDN and Zod.</dd>
+        <dd>My own projects, the ones I'm a core contributor to, and well-known projects I've contributed to, like {topUpstream?.name} and {nextUpstream?.name}.</dd>
       </div>
       <div>
         <dt><a href="/speaking/">Speaking</a></dt>

@@ -6,6 +6,9 @@ import satori from 'satori';
 import sharp from 'sharp';
 import { ogCardFor } from '../utils/og.js';
 import { htmlFilesIn } from './html-files.mjs';
+import site from '../../content/site.json' with { type: 'json' };
+
+const person = { name: site.author, tagline: site.tagline };
 
 const require = createRequire(import.meta.url);
 const fontFile = (weight) =>
@@ -55,7 +58,7 @@ const card = ({ kicker, heading, site }) =>
         el('div', { fontSize: headingSize(heading), fontWeight: 800, lineHeight: 1.05, letterSpacing: '-0.03em' }, heading),
       ]),
       el('div', { display: 'flex', justifyContent: 'space-between', width: INNER, color: COLOURS.muted, fontSize: 28, fontWeight: 700 }, [
-        el('div', {}, 'Ashish Vaghela'),
+        el('div', {}, person.name),
         el('div', {}, site),
       ]),
     ],
@@ -85,7 +88,7 @@ export default function ogImages() {
             const url = new URL(image);
             const path = metaContent(html, 'property', 'og:url');
             const title = html.match(/<title>([^<]*)<\/title>/)?.[1] ?? '';
-            const svg = await satori(card({ ...ogCardFor({ path: new URL(path).pathname, title }), site: url.host }), {
+            const svg = await satori(card({ ...ogCardFor({ path: new URL(path).pathname, title, person }), site: url.host }), {
               width: WIDTH,
               height: HEIGHT,
               fonts,

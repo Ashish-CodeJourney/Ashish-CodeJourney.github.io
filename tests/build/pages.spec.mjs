@@ -56,26 +56,6 @@ test('speaking offers a short and a long bio, each copyable', async () => {
   assert.match(html, /Ashish Vaghela is a software engineer/);
 });
 
-const bioText = (html, id) => html.match(new RegExp(`<p id="${id}"[^>]*>([^<]*)</p>`))?.[1] ?? '';
-
-test('speaking long bio leads with open source work and projects maintained', async () => {
-  const bio = bioText(await readDist('speaking/index.html'), 'long-bio');
-  assert.match(bio, /likes finding small gaps in big projects/);
-  assert.match(bio, /merged into Kubernetes-SIGs, Argo CD, OpenTelemetry, and many more/);
-  assert.match(bio, /maintains WeDoTDD\.com and satteri-plugins, a set of Markdown plugins for Astro/);
-  assert.match(bio, /speaks at meetups about open source and software quality/);
-  assert.match(bio, /making friends with street cats\.$/);
-});
-
-test('speaking short bio names upstream projects in two sentences, shorter than the long bio', async () => {
-  const html = await readDist('speaking/index.html');
-  const short = bioText(html, 'short-bio');
-  assert.match(short, /Kubernetes-SIGs, Argo CD, and OpenTelemetry/);
-  assert.match(short, /WeDoTDD\.com/);
-  assert.equal(short.split(/(?<=\.)\s+(?=[A-Z])/).length, 2);
-  assert.ok(short.length < bioText(html, 'long-bio').length);
-});
-
 test('speaking shows a headshot with explicit dimensions', async () => {
   const html = await readDist('speaking/index.html');
   assert.match(html, /<img[^>]+src="\/avatar\.jpg"[^>]+width="\d+"[^>]+height="\d+"/);

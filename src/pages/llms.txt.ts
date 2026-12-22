@@ -1,6 +1,6 @@
 import type { APIRoute } from 'astro';
 import { getCollection, type CollectionEntry } from 'astro:content';
-import { SITE } from '../site.config';
+import { SITE, RESUMES } from '../site.config';
 import { toSlug } from '../utils/slug';
 
 const section = (
@@ -22,9 +22,9 @@ export const GET: APIRoute = async () => {
   const body = [
     `# ${SITE.author}`,
     '',
-    `> Software engineer, open source contributor and meetup speaker. ${SITE.location}. ${SITE.availability}`,
+    `> ${SITE.headline} ${SITE.location}. ${SITE.availability}`,
     '',
-    `Contact: ${SITE.email}. Résumés: ${SITE.url}/resume/software-engineer (software engineer), ${SITE.url}/resume/developer-advocate (developer advocate). About: ${SITE.url}/about/.`,
+    `Contact: ${SITE.email}. Résumés: ${RESUMES.map(({ title, href }) => `${SITE.url}${href} (${title.toLowerCase()})`).join(', ')}. About: ${SITE.url}/about/.`,
     '',
     section('Technical', technical, '/technical/'),
     '',

@@ -1,5 +1,3 @@
-const NAME = 'Ashish Vaghela';
-
 const SECTION_KICKERS = {
   technical: 'Technical',
   writings: 'Writing',
@@ -22,11 +20,11 @@ export const ogImagePath = (pathname) => {
   return `/og/${segments.length === 0 ? 'index' : segments.join('/')}.png`;
 };
 
-export const ogCardFor = ({ path, title }) => {
+export const ogCardFor = ({ path, title, person }) => {
   const segments = segmentsOf(path);
-  if (segments.length === 0) return { kicker: 'Software engineer · Open source · Speaker', heading: NAME };
+  if (segments.length === 0) return { kicker: person.tagline, heading: person.name };
 
-  const heading = withoutEmoji(decode(title.replace(` | ${NAME}`, '')));
+  const heading = withoutEmoji(decode(title.replace(` | ${person.name}`, '')));
   const kicker = segments.length > 1 ? SECTION_KICKERS[segments[0]] : undefined;
-  return { kicker: kicker ?? NAME, heading };
+  return { kicker: kicker ?? person.name, heading };
 };

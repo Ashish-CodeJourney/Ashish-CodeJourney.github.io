@@ -1,6 +1,9 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { ogImagePath, ogCardFor } from '../src/utils/og.js';
+import { ogImagePath, ogCardFor as cardFor } from '../src/utils/og.js';
+
+const PERSON = { name: 'Ashish Vaghela', tagline: 'Software engineer · Open source · Speaker' };
+const ogCardFor = (page) => cardFor({ ...page, person: PERSON });
 
 test('home gets its own preview image', () => {
   assert.equal(ogImagePath('/'), '/og/index.png');
@@ -31,6 +34,13 @@ test('home card leads with the name and role', () => {
     kicker: 'Software engineer · Open source · Speaker',
     heading: 'Ashish Vaghela',
   });
+});
+
+test('the name and tagline on a card come from the person, not the code', () => {
+  const person = { name: 'Ada Lovelace', tagline: 'Mathematician · Writer' };
+  assert.deepEqual(cardFor({ path: '/', title: 'Ada', person }), { kicker: 'Mathematician · Writer', heading: 'Ada Lovelace' });
+  assert.deepEqual(cardFor({ path: '/oss/', title: 'Open source | Ada Lovelace', person }), { kicker: 'Ada Lovelace', heading: 'Open source' });
+  assert.equal(cardFor({ path: '/technical/x/', title: 'Engines | Ada Lovelace', person }).heading, 'Engines');
 });
 
 test('HTML entities in titles are decoded for the card', () => {

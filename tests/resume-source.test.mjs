@@ -2,7 +2,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 
-const source = () => readFile(new URL('../resume/developer-advocate.html', import.meta.url), 'utf8');
+const source = () => readFile(new URL('../content/resume/developer-advocate.html', import.meta.url), 'utf8');
 
 test('public developer advocate résumé never publishes a phone number', async () => {
   assert.doesNotMatch(await source(), /\+91|95104/);

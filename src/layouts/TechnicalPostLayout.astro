@@ -45,7 +45,7 @@ const tagHref = (tag: string) =>
 
 <BaseLayout title={title} description={description} voice="tech">
   <Fragment slot="head">
-    <link rel="alternate" type="application/rss+xml" title="Ashish Vaghela: technical posts" href="/technical/rss.xml" />
+    <link rel="alternate" type="application/rss+xml" title={`${SITE.author}: technical posts`} href="/technical/rss.xml" />
     <script type="application/ld+json" is:inline set:html={JSON.stringify(blogPosting)} />
   </Fragment>
 
